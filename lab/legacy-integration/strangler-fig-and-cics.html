@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CM7GZQSLWB"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CM7GZQSLWB');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legacy Integration &mdash; Strangler Fig &amp; CICS: Incremental Core Banking Decomposition &mdash; Lab &mdash; Waleed Albadawi</title>
+  <meta name="description" content="IBM ACE routing layer for strangler fig decomposition of CICS core banking: traffic-splitting proxy patterns, feature-flag-driven cutover, ACE ESQL call stub generation, canary routing with percentage splits, CICS transaction monitoring via MQ, rollback gate design, and production observability for a live banking modernisation.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Legacy Integration &mdash; Strangler Fig &amp; CICS &mdash; Lab &mdash; Waleed Albadawi">
+  <meta property="og:description" content="Strangler fig routing via IBM ACE: traffic-splitting proxy, feature-flag-driven cutover, canary routing, CICS monitoring, and rollback gates for a live core banking decomposition.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.wbadawi.info/lab/legacy-integration/strangler-fig-and-cics.html">
+  <meta property="og:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Waleed Albadawi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Strangler Fig &amp; CICS: Incremental Core Banking Decomposition via API Routing Layer">
+  <meta name="twitter:description" content="ACE routing proxy, canary splits, feature-flag cutover, and rollback gates for incrementally strangling CICS transactions in a Saudi bank.">
+  <meta name="twitter:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Waleed Albadawi — Building technology organisations that scale">
+  <meta name="twitter:image:alt" content="Waleed Albadawi — technology executive, Riyadh">
+  <link rel="canonical" href="https://www.wbadawi.info/lab/legacy-integration/strangler-fig-and-cics.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../../assets/img/favicon-192.png">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261128e">
+  <link rel="stylesheet" href="../../assets/css/lab.css?v=20261128e">
+  <style>
+    .breadcrumb { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 0.4rem; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Legacy Integration: Strangler Fig &amp; CICS &mdash; Incremental Core Banking Decomposition via API Routing Layer",
+    "description": "IBM ACE routing layer for strangler fig decomposition of CICS core banking: traffic-splitting proxy patterns, feature-flag-driven cutover, canary routing with percentage splits, CICS transaction monitoring, rollback gate design, and production observability for a live banking modernisation.",
+    "image": "https://www.wbadawi.info/assets/img/og-image.png",
+    "datePublished": "2026-12-05",
+    "dateModified": "2026-12-05",
+    "author": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "publisher": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.wbadawi.info/lab/legacy-integration/strangler-fig-and-cics.html"
+    },
+    "url": "https://www.wbadawi.info/lab/legacy-integration/strangler-fig-and-cics.html",
+    "inLanguage": "en",
+    "wordCount": 3600,
+    "isPartOf": {
+      "@type": "CollectionPage",
+      "name": "Legacy Integration — Technical Lab",
+      "url": "https://www.wbadawi.info/lab/legacy-integration.html"
+    },
+    "proficiencyLevel": "Expert"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.wbadawi.info/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Technical Lab",
+        "item": "https://www.wbadawi.info/technical.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Legacy Integration",
+        "item": "https://www.wbadawi.info/lab/legacy-integration.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Strangler Fig &amp; CICS: Incremental Core Banking Decomposition via API Routing Layer",
+        "item": "https://www.wbadawi.info/lab/legacy-integration/strangler-fig-and-cics.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="header">
+    <div class="site-header__inner">
+      <a href="../../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+      <nav class="site-nav" id="nav" aria-label="Main navigation">
+        <a href="../../about.html">About</a>
+        <a href="../../experience.html">Experience</a>
+        <a href="../../projects.html">Transformations</a>
+        <a href="../../blog.html">Insights</a>
+        <a href="../../technical.html" class="active" aria-current="page">Lab</a>
+        <a href="../../resume.html">Resume</a>
+        <a href="../../contact.html" class="site-nav__cta">Contact</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+  <section class="page-header">
+    <div class="container container--wide">
+      <div class="lab-article__layout">
+        <div></div>
+        <div>
+          <div class="breadcrumb"><a href="../../technical.html">Lab</a><span>/</span><a href="../legacy-integration.html">Legacy Integration</a><span>/</span>Strangler Fig &amp; CICS</div>
+          <span class="overline">Lab Article</span>
+          <h1>Legacy Integration: Strangler Fig &amp; CICS &mdash; Incremental Core Banking Decomposition via API Routing Layer</h1>
+          <div class="lab-byline">
+            <span>By <a href="../../about.html" rel="author">Waleed Albadawi</a></span>
+            <span>Published <time class="lab-byline__published" datetime="2026-12-05">5 December 2026</time></span>
+            <span>Updated <time datetime="2026-12-05">5 December 2026</time></span>
+            <span>14 min read</span>
+          </div>
+          <p class="lead">Most Saudi banks carry a CICS estate that handles the authoritative copy of account balances, standing orders, term deposits, and loan state &mdash; running on z/OS or on a packaged core that exposes CICS transactions via MQ or a SOAP gateway. The case for decomposing this monolith one transaction type at a time is well understood. What is less well understood is the routing infrastructure that makes it safe: a proxy layer, sitting in front of both CICS and the new replacement service, that lets you shift 1% of traffic to the new implementation, compare results against CICS, and roll back in under 30 seconds if anything diverges. The strangler fig without a routing layer is just a flag-day rewrite in a striped shirt.</p>
+          <p class="lab-disclaimer">Reference architecture with illustrative code &mdash; not a description of any specific organisation&rsquo;s production systems.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container container--wide">
+      <div class="lab-article__layout">
+
+        <nav class="lab-article__toc" aria-label="On this page">
+          <div class="lab-article__toc-title">On this page</div>
+          <ul class="lab-article__toc-list">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#routing-layer-design">Routing layer design</a></li>
+            <li><a href="#ace-proxy-flow">ACE proxy flow</a></li>
+            <li><a href="#feature-flag-cutover">Feature-flag cutover</a></li>
+            <li><a href="#canary-shadowing">Canary &amp; shadowing</a></li>
+            <li><a href="#cics-transaction-mapping">CICS transaction mapping</a></li>
+            <li><a href="#rollback-gates">Rollback gates</a></li>
+            <li><a href="#observability">Observability</a></li>
+            <li><a href="#production-checklist">Production checklist</a></li>
+            <li><a href="#comparison">Strategy comparison</a></li>
+          </ul>
+        </nav>
+
+        <article class="lab-article__body">
+
+          <div class="article-meta">
+            <span class="article-meta__item"><strong>Stack:</strong> IBM ACE 12.0.10 &middot; IBM CICS TS 5.6 &middot; IBM MQ 9.3 &middot; IBM API Connect 10.0.6 &middot; OpenFeature 1.3 &middot; Prometheus + Grafana</span>
+            <span class="article-meta__item"><strong>Audience:</strong> Engineers</span>
+            <span class="article-meta__item"><strong>Read:</strong> ~14 min</span>
+          </div>
+
+          <h2 id="overview">Overview</h2>
+          <p>The strangler fig pattern, as described by Martin Fowler, works by incrementally replacing functionality in a legacy system while keeping the legacy system alive and authoritative until each replaced piece has been validated. The key word is <em>incrementally</em>: the pattern only delivers its safety guarantees if each increment is small enough to roll back quickly and independently of every other increment. For CICS core banking, an increment is typically one transaction type &mdash; say, balance enquiry (BLEN), standing order setup (SORD), or FX rate lookup (FXRT) &mdash; not an entire functional domain.</p>
+          <p>The routing layer is the mechanism that makes incrementalism possible. Without a routing layer, the team is choosing between two states: all traffic on CICS, or all traffic on the new service. With a routing layer, the team has a continuous dial: 0% new, 1% new, 5%, 20%, 50%, 100%. The dial can be turned in either direction at runtime without a deployment. This ability to roll back in under 30 seconds &mdash; without a code push, without an MQ drain, without a DBA action &mdash; is what separates a managed modernisation from a production incident waiting to happen.</p>
+          <p>IBM ACE is the natural choice for the routing layer in an IBM-stack bank. ACE integrates natively with CICS via the CICS Request Node (HTTP or MQ-based), supports runtime-configurable flow routing via configurable services and user-defined properties, and already sits in the trust boundary between channel-layer APIs and the core banking tier. The routing proxy is an ACE flow, not a new piece of infrastructure, and it can be deployed alongside the existing integration estate with no new network paths.</p>
+
+          <div class="callout callout--note">
+            <div class="callout__title">Strangler fig vs big-bang vs rewrite-in-place</div>
+            <p>The strangler fig pattern is not the only approach to core banking decomposition. Big-bang cutover (new system go-live on a date certain, legacy retired immediately) minimises the dual-run period but maximises the blast radius of a failure. Rewrite-in-place (evolving the legacy system internally while keeping its external interface) avoids routing complexity but is constrained by whatever the legacy platform can express. The strangler fig sits between these: a longer dual-run period in exchange for per-transaction rollback granularity and no dependency on the legacy platform&rsquo;s extensibility. For CICS in a regulated bank, the dual-run cost is almost always worth it.</p>
+          </div>
+
+          <h2 id="routing-layer-design">Routing Layer Design</h2>
+          <p>The routing layer has four responsibilities: receive the inbound request from the channel API, determine which backend should handle it (CICS or new service), route the request accordingly, and return a response that is semantically identical regardless of which backend handled it. The fourth responsibility is the hard one: if the new service returns a different field name, a different error code, or a different HTTP status for the same logical outcome, the routing layer must translate it before the channel API sees it. This is not a performance-neutral operation &mdash; it adds latency &mdash; but it is essential for the channel API to be unaware of which backend is currently active for each transaction type.</p>
+
+          <div class="diagram" role="img" aria-label="Strangler fig routing architecture: channel API calls ACE routing proxy; proxy reads feature-flag store to determine routing; majority traffic goes to CICS via MQ; canary traffic (1-20%) goes to new microservice; shadow mode copies traffic to both; response normaliser maps new service output to canonical schema; Prometheus records split ratio and error rates per transaction type.">
+            <div class="diagram__inner">
+              <svg width="780" height="400" viewBox="0 0 780 400" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+                <defs>
+                  <marker id="sf-arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+                  </marker>
+                  <marker id="sf-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#00d4aa"/>
+                  </marker>
+                  <marker id="sf-arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+                  </marker>
+                  <marker id="sf-arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#4a9eff"/>
+                  </marker>
+                  <marker id="sf-arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/>
+                  </marker>
+                </defs>
+
+                <!-- Channel API -->
+                <rect x="10" y="160" width="130" height="60" rx="6" fill="#16161f" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="75" y="184" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="600">Channel API</text>
+                <text x="75" y="198" text-anchor="middle" fill="#71717a" font-size="8">IBM API Connect</text>
+                <text x="75" y="210" text-anchor="middle" fill="#71717a" font-size="8">FAPI 2.0</text>
+
+                <!-- ACE Routing Proxy -->
+                <rect x="195" y="120" width="180" height="140" rx="6" fill="#1c1c28" stroke="#00d4aa" stroke-width="1.5"/>
+                <text x="285" y="143" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="600">ACE Routing Proxy</text>
+                <text x="285" y="157" text-anchor="middle" fill="#71717a" font-size="8">StranglerFig_Router.msgflow</text>
+
+                <rect x="207" y="166" width="156" height="22" rx="3" fill="#16161f" stroke="#a78bfa"/>
+                <text x="285" y="181" text-anchor="middle" fill="#a78bfa" font-size="8">Feature Flag Evaluator</text>
+
+                <rect x="207" y="196" width="156" height="22" rx="3" fill="#16161f" stroke="#4a9eff"/>
+                <text x="285" y="211" text-anchor="middle" fill="#4a9eff" font-size="8">Traffic Splitter (% config)</text>
+
+                <rect x="207" y="226" width="156" height="22" rx="3" fill="#16161f" stroke="#00d4aa"/>
+                <text x="285" y="241" text-anchor="middle" fill="#00d4aa" font-size="8">Response Normaliser</text>
+
+                <!-- Feature Flag Store -->
+                <rect x="195" y="30" width="180" height="60" rx="6" fill="#16161f" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="285" y="53" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="600">Feature Flag Store</text>
+                <text x="285" y="67" text-anchor="middle" fill="#71717a" font-size="8">OpenFeature + ConfigMap</text>
+                <text x="285" y="79" text-anchor="middle" fill="#71717a" font-size="8">per-transaction-type flags</text>
+
+                <!-- CICS -->
+                <rect x="460" y="80" width="150" height="80" rx="6" fill="#16161f" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="535" y="104" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="600">CICS TS 5.6</text>
+                <text x="535" y="118" text-anchor="middle" fill="#71717a" font-size="8">z/OS or packaged core</text>
+                <text x="535" y="132" text-anchor="middle" fill="#71717a" font-size="8">BLEN / SORD / FXRT</text>
+                <text x="535" y="146" text-anchor="middle" fill="#71717a" font-size="7">via IBM MQ or HTTP link</text>
+
+                <!-- New Service -->
+                <rect x="460" y="220" width="150" height="80" rx="6" fill="#16161f" stroke="#00d4aa" stroke-width="1.5"/>
+                <text x="535" y="244" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="600">New Microservice</text>
+                <text x="535" y="258" text-anchor="middle" fill="#71717a" font-size="8">OpenAPI 3.1 &middot; REST/JSON</text>
+                <text x="535" y="272" text-anchor="middle" fill="#71717a" font-size="8">PostgreSQL / Redis</text>
+                <text x="535" y="286" text-anchor="middle" fill="#71717a" font-size="7">canary / shadow target</text>
+
+                <!-- Prometheus -->
+                <rect x="650" y="150" width="120" height="80" rx="6" fill="#16161f" stroke="#ef4444" stroke-width="1.5"/>
+                <text x="710" y="174" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="600">Observability</text>
+                <text x="710" y="188" text-anchor="middle" fill="#71717a" font-size="8">Prometheus + Grafana</text>
+                <text x="710" y="202" text-anchor="middle" fill="#71717a" font-size="7">split ratio per tx-type</text>
+                <text x="710" y="214" text-anchor="middle" fill="#71717a" font-size="7">divergence rate</text>
+
+                <!-- Arrows -->
+                <line x1="142" y1="190" x2="192" y2="190" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#sf-arr1)"/>
+                <text x="167" y="184" text-anchor="middle" fill="#fbbf24" font-size="7">REST</text>
+
+                <line x1="285" y1="118" x2="285" y2="92" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#sf-arr3)"/>
+                <text x="300" y="108" fill="#a78bfa" font-size="7">eval flags</text>
+
+                <line x1="377" y1="155" x2="457" y2="128" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#sf-arr1)"/>
+                <text x="407" y="132" text-anchor="middle" fill="#fbbf24" font-size="7">MQ / HTTP</text>
+
+                <line x1="377" y1="225" x2="457" y2="255" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#sf-arr2)"/>
+                <text x="407" y="248" text-anchor="middle" fill="#00d4aa" font-size="7">REST canary</text>
+
+                <line x1="612" y1="185" x2="647" y2="185" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#sf-arr5)"/>
+                <text x="630" y="178" text-anchor="middle" fill="#ef4444" font-size="7">metrics</text>
+
+                <!-- Shadow copy arrow -->
+                <path d="M377,195 Q430,195 430,255 Q430,255 457,255" stroke="#4a9eff" stroke-width="1" stroke-dasharray="3,3" fill="none" marker-end="url(#sf-arr4)"/>
+                <text x="412" y="230" fill="#4a9eff" font-size="7">shadow copy</text>
+
+                <!-- Legend -->
+                <rect x="10" y="345" width="750" height="45" rx="4" fill="#1c1c28"/>
+                <circle cx="30" cy="368" r="4" fill="#fbbf24"/>
+                <text x="38" y="372" fill="#fbbf24" font-size="8">Legacy CICS path (100% → 0%)</text>
+                <circle cx="200" cy="368" r="4" fill="#00d4aa"/>
+                <text x="208" y="372" fill="#00d4aa" font-size="8">New service path (0% → 100%)</text>
+                <circle cx="380" cy="368" r="4" fill="#4a9eff"/>
+                <text x="388" y="372" fill="#4a9eff" font-size="8">Shadow copy (read-only, no response)</text>
+                <circle cx="560" cy="368" r="4" fill="#a78bfa"/>
+                <text x="568" y="372" fill="#a78bfa" font-size="8">Feature flag control plane</text>
+              </svg>
+            </div>
+          </div>
+
+          <p>Three routing modes are worth distinguishing. <strong>Canary mode</strong>: N% of requests go to the new service and (100&minus;N)% to CICS; both paths handle real traffic; the routing decision is sticky per request (not per session). <strong>Shadow mode</strong>: 100% of requests go to CICS for authoritative response; the routing layer also sends a copy of each request to the new service and records whether the responses match, without the new service&rsquo;s response ever reaching the caller. Shadow mode is the validation phase before any real traffic shifts. <strong>Full cutover</strong>: 100% to the new service; CICS path remains in the routing layer but receives zero traffic; can be restored in seconds by flipping the flag.</p>
+
+          <h2 id="ace-proxy-flow">ACE Proxy Flow</h2>
+          <p>The routing proxy is a single ACE message flow per transaction type (or one parameterised flow with transaction-type input from the HTTP path). The flow structure is: HTTP input node &rarr; ESQL compute node (feature flag evaluation and traffic split decision) &rarr; Route node with two output terminals &rarr; CICS Request node (output terminal 1) or HTTP Request node to new service (output terminal 2) &rarr; ESQL compute node (response normalisation) &rarr; HTTP Reply node.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>StranglerFig_Router.esql (compute node — routing decision)</span><span class="code-block__lang">esql</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">COMPUTE</span> <span class="tok-n">MODULE</span> StranglerFig_EvaluateRoute
+
+  <span class="tok-k">CREATE</span> <span class="tok-k">FUNCTION</span> Main() <span class="tok-k">RETURNS</span> <span class="tok-n">BOOLEAN</span>
+  <span class="tok-k">BEGIN</span>
+
+    <span class="tok-c">-- Read the transaction type from the HTTP path</span>
+    <span class="tok-k">DECLARE</span> txType <span class="tok-n">CHARACTER</span> SUBSTRING(
+      InputLocalEnvironment.HTTP.Input.Path <span class="tok-k">FROM</span>
+      POSITION(<span class="tok-s">'/transactions/'</span>) + 14
+    );
+
+    <span class="tok-c">-- Read the per-transaction-type routing weight from</span>
+    <span class="tok-c">-- the ACE configurable service (backed by a ConfigMap)</span>
+    <span class="tok-k">DECLARE</span> newSvcWeight <span class="tok-n">INTEGER</span>
+      CAST(ConfigurableService.<span class="tok-s">'StranglerFig'</span>.newSvcWeight_{txType}
+           <span class="tok-k">AS</span> <span class="tok-n">INTEGER</span>);
+    <span class="tok-k">IF</span> newSvcWeight <span class="tok-k">IS NULL</span> <span class="tok-k">THEN</span>
+      <span class="tok-k">SET</span> newSvcWeight = 0; <span class="tok-c">-- default: all traffic to CICS</span>
+    <span class="tok-k">END IF</span>;
+
+    <span class="tok-c">-- Shadow mode flag: respond from CICS, copy to new svc</span>
+    <span class="tok-k">DECLARE</span> shadowMode <span class="tok-n">BOOLEAN</span>
+      CAST(ConfigurableService.<span class="tok-s">'StranglerFig'</span>.shadowMode_{txType}
+           <span class="tok-k">AS</span> <span class="tok-n">BOOLEAN</span>);
+
+    <span class="tok-c">-- Pseudo-random split: use a hash of the correlation ID</span>
+    <span class="tok-c">-- so the same request always routes to the same backend</span>
+    <span class="tok-c">-- within a single transaction (idempotency protection)</span>
+    <span class="tok-k">DECLARE</span> corrId <span class="tok-n">CHARACTER</span>
+      InputRoot.HTTPInputHeader.<span class="tok-s">"X-Correlation-ID"</span>;
+    <span class="tok-k">DECLARE</span> bucket <span class="tok-n">INTEGER</span>
+      MOD(BITXOR(CRC32(<span class="tok-k">CAST</span>(corrId <span class="tok-k">AS</span> BLOB <span class="tok-n">CCSID</span> 1208)), 0), 100);
+
+    <span class="tok-k">SET</span> OutputLocalEnvironment.Routing.shadowMode = shadowMode;
+    <span class="tok-k">SET</span> OutputLocalEnvironment.Routing.txType     = txType;
+    <span class="tok-k">SET</span> OutputLocalEnvironment.Routing.corrId     = corrId;
+
+    <span class="tok-k">IF</span> shadowMode <span class="tok-k">THEN</span>
+      <span class="tok-c">-- Always route to CICS; shadow copy handled downstream</span>
+      <span class="tok-k">SET</span> OutputLocalEnvironment.Routing.destination = <span class="tok-s">'CICS'</span>;
+    <span class="tok-k">ELSEIF</span> bucket &lt; newSvcWeight <span class="tok-k">THEN</span>
+      <span class="tok-k">SET</span> OutputLocalEnvironment.Routing.destination = <span class="tok-s">'NEWSVC'</span>;
+    <span class="tok-k">ELSE</span>
+      <span class="tok-k">SET</span> OutputLocalEnvironment.Routing.destination = <span class="tok-s">'CICS'</span>;
+    <span class="tok-k">END IF</span>;
+
+    <span class="tok-k">PROPAGATE</span> <span class="tok-k">TO</span> <span class="tok-n">TERMINAL</span> <span class="tok-s">'out'</span>;
+    <span class="tok-k">RETURN</span> <span class="tok-n">FALSE</span>;
+  <span class="tok-k">END</span>;
+<span class="tok-k">END</span> <span class="tok-n">MODULE</span>;</code></pre>
+          </div>
+
+          <p>The correlation-ID hash ensures that a client which retries a failed request is routed to the same backend as the original attempt. Without sticky routing, a timeout on the new service might cause the retry to land on CICS &mdash; which could then succeed &mdash; and the client and the system would have different views of what happened. This is especially important for balance-modifying operations (debit, credit, standing-order setup) where idempotency across the routing boundary is a correctness requirement, not just a performance preference.</p>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Only idempotent operations in canary mode; mutations require shadow-first</div>
+            <p>The canary split is safe for read operations (balance enquiry, rate lookup, limit check) where the new service and CICS can produce divergent results without either mutating state. For write operations (payment initiation, standing-order setup, account update), use shadow mode until the new service has been validated against CICS for at least 30 days with zero divergence. Only then flip the canary weight for mutations, starting at 1% with an on-call team watching the divergence dashboard in real time.</p>
+          </div>
+
+          <h2 id="feature-flag-cutover">Feature-Flag Cutover</h2>
+          <p>The routing weights are stored as an OpenShift ConfigMap, which ACE reads via a configurable service. The ConfigMap contains one entry per transaction type per routing dimension: the canary weight, the shadow flag, and the emergency-fallback flag (which forces 100% CICS regardless of other settings). A Kubernetes admission webhook validates the ConfigMap before it is applied, rejecting any update that would increase the canary weight by more than 10 percentage points in a single step or that would flip the shadow flag and the canary weight simultaneously.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>strangler-fig-routing-config.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-k">apiVersion</span>: <span class="tok-s">v1</span>
+<span class="tok-k">kind</span>: <span class="tok-s">ConfigMap</span>
+<span class="tok-k">metadata</span>:
+  <span class="tok-k">name</span>: <span class="tok-s">strangler-fig-routing</span>
+  <span class="tok-k">namespace</span>: <span class="tok-s">integration</span>
+  <span class="tok-k">annotations</span>:
+    <span class="tok-c"># Triggers ACE configurable service refresh on apply</span>
+    <span class="tok-k">ace.ibm.com/configurable-service-refresh</span>: <span class="tok-s">"StranglerFig"</span>
+<span class="tok-k">data</span>:
+
+  <span class="tok-c">## Balance Enquiry (BLEN) — read-only, shadow validated</span>
+  <span class="tok-k">newSvcWeight_BLEN</span>: <span class="tok-s">"20"</span>    <span class="tok-c"># 20% canary — step from 10% last week</span>
+  <span class="tok-k">shadowMode_BLEN</span>:   <span class="tok-s">"false"</span> <span class="tok-c"># shadow complete, canary active</span>
+  <span class="tok-k">fallback_BLEN</span>:     <span class="tok-s">"false"</span>
+
+  <span class="tok-c">## FX Rate Lookup (FXRT) — read-only, shadow in progress</span>
+  <span class="tok-k">newSvcWeight_FXRT</span>: <span class="tok-s">"0"</span>
+  <span class="tok-k">shadowMode_FXRT</span>:   <span class="tok-s">"true"</span>  <span class="tok-c"># validating response parity</span>
+  <span class="tok-k">fallback_FXRT</span>:     <span class="tok-s">"false"</span>
+
+  <span class="tok-c">## Standing Order Setup (SORD) — write, not yet in shadow</span>
+  <span class="tok-k">newSvcWeight_SORD</span>: <span class="tok-s">"0"</span>
+  <span class="tok-k">shadowMode_SORD</span>:   <span class="tok-s">"false"</span>
+  <span class="tok-k">fallback_SORD</span>:     <span class="tok-s">"false"</span>
+
+  <span class="tok-c">## Emergency master fallback — overrides all weights</span>
+  <span class="tok-k">emergencyFallback</span>: <span class="tok-s">"false"</span> <span class="tok-c"># set to "true" to 100% CICS all tx-types</span></code></pre>
+          </div>
+
+          <p>The ConfigMap is managed in Git and applied via ArgoCD with manual sync gate for any change that increases a canary weight above 10% or enables canary for a write transaction type for the first time. The admission webhook is the technical control; the manual sync gate is the governance control. Both are required: the webhook catches mistakes in automated pipelines, and the manual gate ensures a human reviews the change before it affects live traffic.</p>
+
+          <h2 id="canary-shadowing">Canary and Shadowing</h2>
+          <p>Shadow mode deserves its own discussion because it is the most valuable phase of the strangler fig and the one most commonly skipped. In shadow mode, every request is answered by CICS &mdash; the caller never sees the new service response &mdash; but the routing layer also fires-and-forgets the same request to the new service, compares the two responses in an async ESQL compute node, and publishes a divergence event to Kafka if they differ. The shadow log is the most direct evidence that the new service is correct before any real traffic depends on it.</p>
+          <p>Divergences in shadow mode are not failures: they are findings. The shadow log is a backlog of correctness issues to resolve before canary traffic begins. In practice, the first shadow run will surface field-name differences, missing fields, timestamp format disagreements, and rounding differences in monetary amounts. Each finding is logged with the full request and both responses so the team can reproduce it without digging through production logs. Shadow mode should run for a minimum of two weeks, covering a full weekly cycle of transaction patterns, before canary begins for read operations.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>StranglerFig_ShadowCompare.esql (async divergence check)</span><span class="code-block__lang">esql</span></div>
+<pre><code><span class="tok-k">CREATE</span> <span class="tok-k">COMPUTE</span> <span class="tok-n">MODULE</span> StranglerFig_ShadowCompare
+
+  <span class="tok-k">CREATE</span> <span class="tok-k">FUNCTION</span> Main() <span class="tok-k">RETURNS</span> <span class="tok-n">BOOLEAN</span>
+  <span class="tok-k">BEGIN</span>
+    <span class="tok-k">DECLARE</span> txType   <span class="tok-n">CHARACTER</span> InputLocalEnvironment.Routing.txType;
+    <span class="tok-k">DECLARE</span> corrId   <span class="tok-n">CHARACTER</span> InputLocalEnvironment.Routing.corrId;
+
+    <span class="tok-c">-- Canonical response from CICS (already returned to caller)</span>
+    <span class="tok-k">DECLARE</span> cicResp  <span class="tok-n">REFERENCE</span> <span class="tok-k">TO</span> InputRoot.DFDL;
+
+    <span class="tok-c">-- Call new service with the same request (fire-and-forget)</span>
+    <span class="tok-k">DECLARE</span> newSvcResponse <span class="tok-n">ROW</span>;
+    <span class="tok-k">CALL</span> InvokeNewService(txType, corrId, newSvcResponse);
+
+    <span class="tok-c">-- Compare on the canonical fields only (amount, accountId, status)</span>
+    <span class="tok-k">DECLARE</span> diverged <span class="tok-n">BOOLEAN</span> <span class="tok-n">FALSE</span>;
+    <span class="tok-k">IF</span> cicResp.Amount &lt;&gt; newSvcResponse.amount <span class="tok-k">THEN</span>
+      <span class="tok-k">SET</span> diverged = <span class="tok-n">TRUE</span>;
+    <span class="tok-k">END IF</span>;
+    <span class="tok-k">IF</span> cicResp.AccountId &lt;&gt; newSvcResponse.accountId <span class="tok-k">THEN</span>
+      <span class="tok-k">SET</span> diverged = <span class="tok-n">TRUE</span>;
+    <span class="tok-k">END IF</span>;
+
+    <span class="tok-k">IF</span> diverged <span class="tok-k">THEN</span>
+      <span class="tok-c">-- Publish divergence event to Kafka for analysis</span>
+      <span class="tok-k">SET</span> OutputRoot.JSON.Data.type         = <span class="tok-s">'SHADOW_DIVERGENCE'</span>;
+      <span class="tok-k">SET</span> OutputRoot.JSON.Data.txType       = txType;
+      <span class="tok-k">SET</span> OutputRoot.JSON.Data.correlationId = corrId;
+      <span class="tok-k">SET</span> OutputRoot.JSON.Data.cicsResponse  = cicResp;
+      <span class="tok-k">SET</span> OutputRoot.JSON.Data.newSvcResponse = newSvcResponse;
+      <span class="tok-k">SET</span> OutputRoot.JSON.Data.timestampUtc  = CURRENT_TIMESTAMP;
+      <span class="tok-k">PROPAGATE</span> <span class="tok-k">TO</span> <span class="tok-n">TERMINAL</span> <span class="tok-s">'kafka_divergence_out'</span>;
+    <span class="tok-k">END IF</span>;
+
+    <span class="tok-k">RETURN</span> <span class="tok-n">FALSE</span>; <span class="tok-c">-- caller already has the CICS response</span>
+  <span class="tok-k">END</span>;
+<span class="tok-k">END</span> <span class="tok-n">MODULE</span>;</code></pre>
+          </div>
+
+          <h2 id="cics-transaction-mapping">CICS Transaction Mapping</h2>
+          <p>The routing layer needs to understand the CICS transaction boundary to route correctly. Each CICS transaction has a 4-character transaction ID (BLEN, SORD, FXRT), a fixed-length COMMAREA layout, and a synchronous request-reply semantics via CICS Link or via MQ trigger. The routing proxy maps each inbound REST endpoint to exactly one CICS transaction type. The COMMAREA layout is documented in the CICS service catalogue; the proxy uses ACE DFDL models to parse COMMAREA responses into the internal JSON tree before normalisation.</p>
+          <p>Three CICS interface patterns appear in Saudi banking estates: direct CICS Web Services (SOAP/HTTP via CICS WS bridge), MQ-triggered CICS transactions (MQ trigger monitor starts the CICS task when a message arrives on the trigger queue), and ECI-over-MQ (External CICS Interface calls from ACE via the CICS ECI Resource Adapter). The routing proxy handles all three; the most common in production is MQ-triggered because it was the pattern adopted in the mid-2000s when ACE (then WebSphere Message Broker) was first deployed. The proxy&#39;s CICS Request node is configured for MQ transport in this case, using the trigger queue name that matches the transaction ID.</p>
+
+          <div class="callout callout--note">
+            <div class="callout__title">CICS response time is the latency budget for the routing layer</div>
+            <p>CICS transactions in a Saudi bank typically complete in 50&ndash;200 ms end-to-end via MQ transport. The routing layer adds 5&ndash;15 ms for ESQL evaluation and response normalisation. Shadow mode adds another 50&ndash;200 ms for the async new-service call &mdash; but this is off the critical path (fire-and-forget), so it does not add to the response latency seen by the caller. When the shadow call runs longer than 5 seconds, it is abandoned and a timeout event is published to Kafka. Do not let shadow-mode failures block CICS responses.</p>
+          </div>
+
+          <h2 id="rollback-gates">Rollback Gates</h2>
+          <p>A rollback gate is a pre-defined condition that triggers an automatic reduction in canary traffic, with an alert to the on-call team, without requiring a human to notice the problem first. The gate monitors three signals: error rate on the new service (HTTP 5xx/timeouts per transaction type), divergence rate from the shadow log (percentage of requests where CICS and new service responses differ), and latency differential (p99 latency of new service minus p99 latency of CICS, alerting if the differential exceeds 300 ms).</p>
+          <p>The rollback itself is a single ConfigMap patch. The gate controller &mdash; a small Go operator running in the integration namespace &mdash; watches the Prometheus metrics and patches the ConfigMap if any gate threshold is breached, reducing the affected transaction type&rsquo;s canary weight to zero. The patch propagates to the ACE configurable service refresh annotation and ACE picks it up within 2&ndash;5 seconds. The mean time to rollback is under 10 seconds from gate trigger to full CICS traffic, which is within any reasonable SLA budget.</p>
+
+          <div class="callout callout--danger">
+            <div class="callout__title">The emergency fallback must be tested under load before go-live</div>
+            <p>The <code>emergencyFallback: "true"</code> flag routes 100% of all transaction types to CICS regardless of individual canary weights. This is the fire alarm, not the fire exit: it should be used only when the routing layer itself is behaving unexpectedly and you want to guarantee CICS is the only backend until the team has investigated. Test it explicitly: apply the flag in staging under a representative load, confirm that ACE picks it up within 5 seconds and that the canary weight overrides are ignored, and document the rollback procedure in the runbook. A fire alarm that hasn&rsquo;t been tested is a sticker on the wall.</p>
+          </div>
+
+          <h2 id="observability">Observability</h2>
+          <p>The routing layer emits four categories of metric to Prometheus: routing decision counters (how many requests were sent to each backend per transaction type per time window), response time histograms for CICS and the new service independently (enabling p50/p95/p99 comparison), shadow divergence counters (total divergences, divergences by field, divergences by transaction type), and rollback event counters (how many times each gate triggered per transaction type). These four categories are the minimum viable observability set for a live strangler fig migration. Without them, the team is operating blind.</p>
+          <p>The Grafana dashboard for the strangler fig migration has one panel per transaction type in migration, showing the routing split as a stacked bar over time (blue for CICS, green for new service), the divergence rate as a line, and the rollback event markers as vertical annotations. The dashboard is the shared truth for the VP, the engineering team, and the risk and compliance review: anyone can see the current state of the migration without opening a ticket or attending a meeting.</p>
+
+          <h2 id="production-checklist">Production Checklist</h2>
+
+          <ol class="step-list">
+            <li>
+              <strong>Build and validate the shadow mode for all target transaction types</strong>
+              <p>Deploy the routing layer with all canary weights at 0 and all shadow flags at <code>true</code>. Run for a minimum of two full weekly cycles. Resolve every divergence in the shadow log before proceeding. Divergence rate must reach zero for 7 consecutive days per transaction type before that type is cleared for canary.</p>
+            </li>
+            <li>
+              <strong>Disable shadow mode and start canary at 1% for read-only transaction types</strong>
+              <p>Read-only transaction types (balance enquiry, rate lookup, limit check) go first. 1% canary for 48 hours. No divergences in Prometheus (the new service is now handling real traffic). Confirm the rollback gate controller fires correctly by temporarily injecting errors into the new service in a staging environment that mirrors the production routing layer.</p>
+            </li>
+            <li>
+              <strong>Step the canary weight in 10-point increments, with 48-hour holds</strong>
+              <p>Apply each weight increase as a manual-sync ArgoCD deployment. Wait 48 hours at each step. If the rollback gate fires at any step, hold at the previous weight until the root cause is identified and fixed. Never skip a step because the previous step looked clean.</p>
+            </li>
+            <li>
+              <strong>At 100% read-only canary, begin shadow mode for write transaction types</strong>
+              <p>Proving that the new service handles reads correctly is a prerequisite for starting shadow validation of writes &mdash; not because they are technically coupled, but because a team that is managing a canary migration for reads while starting shadow validation for writes is managing two concurrent risk surfaces. Serialise them.</p>
+            </li>
+            <li>
+              <strong>Validate write shadow mode: apply idempotency checks, not just field comparison</strong>
+              <p>Shadow mode for writes compares the logical outcome (account state after the operation) not the HTTP response. The shadow call must be idempotent-safe: use a shadow-specific idempotency key suffix (<code>shadow-&lt;corrId&gt;</code>) to prevent the new service from treating shadow calls as real state changes. If the new service does not support idempotency keys, shadow mode for writes is not safe and must wait until it does.</p>
+            </li>
+            <li>
+              <strong>Begin canary for write transaction types at 1%, on-call during business hours only</strong>
+              <p>Write canary requires on-call coverage during the initial window. First 1% canary for write operations should be active only during business hours (08:00&ndash;17:00 AST, Sunday&ndash;Thursday), with the emergency fallback flag in the runbook and an on-call engineer watching the divergence dashboard for the full window. Outside business hours, the emergency fallback returns to CICS until the team is confident enough to extend the window.</p>
+            </li>
+            <li>
+              <strong>Retire the CICS path after 60 consecutive business days of zero CICS traffic</strong>
+              <p>Once a transaction type reaches 100% new service, leave the CICS path in the routing layer with the weight at zero for 60 business days. This is the decommission gate. If no incident has required a rollback in that window, the CICS Request node for that transaction type may be removed from the ACE flow and the corresponding CICS trigger queue decommissioned. SAMA operational resilience requirements require a documented decommission record for each retired component.</p>
+            </li>
+          </ol>
+
+          <h2 id="comparison">Strategy Comparison</h2>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Strangler Fig (this article)</th>
+                <th>Big-bang Cutover</th>
+                <th>Rewrite-in-Place</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Blast radius of a failure</td>
+                <td>One transaction type; rollback in &lt;30 s</td>
+                <td>All transaction types simultaneously</td>
+                <td>Depends on legacy platform extensibility</td>
+              </tr>
+              <tr>
+                <td>Dual-run infrastructure cost</td>
+                <td>High: routing layer + both backends for 6&ndash;18 months</td>
+                <td>Low: short parallel window (days)</td>
+                <td>None: single codebase evolves</td>
+              </tr>
+              <tr>
+                <td>Validation depth</td>
+                <td>High: shadow mode gives weeks of evidence per transaction type</td>
+                <td>Low: UAT only, no production shadow</td>
+                <td>Medium: unit and integration tests in legacy stack</td>
+              </tr>
+              <tr>
+                <td>SAMA audit evidence</td>
+                <td>Strong: Prometheus history of divergence rates and rollback events</td>
+                <td>Weak: a date and a go/no-go decision</td>
+                <td>Medium: test reports from legacy platform</td>
+              </tr>
+              <tr>
+                <td>Team independence</td>
+                <td>High: each team migrates their transaction types independently</td>
+                <td>Low: all teams must be ready on the same date</td>
+                <td>Medium: shared legacy codebase creates merge risk</td>
+              </tr>
+              <tr>
+                <td>Rollback mechanism</td>
+                <td>ConfigMap patch; &lt;10 s to full CICS</td>
+                <td>Requires restoring the full legacy path</td>
+                <td>Git revert; deployment cycle applies</td>
+              </tr>
+              <tr>
+                <td>Suitable for write operations</td>
+                <td>Yes, with shadow-first discipline and idempotency gates</td>
+                <td>Yes, with extensive UAT</td>
+                <td>Yes, constrained by legacy platform</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <nav class="article-nav" aria-label="Article navigation">
+            <a class="article-nav__prev" href="../legacy-integration.html">
+              <span class="article-nav__label">&larr; Back to topic</span>
+              <span class="article-nav__title">Legacy Integration</span>
+            </a>
+            <a class="article-nav__next" href="mq-to-kafka-migration.html">
+              <span class="article-nav__label">Related article &rarr;</span>
+              <span class="article-nav__title">IBM MQ to Kafka Migration: Bridge, Mirror, and Cutover Patterns</span>
+            </a>
+          </nav>
+
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a href="../../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+          <p>Enterprise technology and transformation executive. Riyadh, Saudi Arabia.</p>
+        </div>
+        <nav class="site-footer__col" aria-label="Explore">
+          <p class="site-footer__title">Explore</p>
+          <ul>
+            <li><a href="../../about.html">About</a></li>
+            <li><a href="../../experience.html">Experience</a></li>
+            <li><a href="../../projects.html">Transformations</a></li>
+            <li><a href="../../expertise.html">Expertise</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Writing">
+          <p class="site-footer__title">Writing</p>
+          <ul>
+            <li><a href="../../blog.html">Insights</a></li>
+            <li><a href="../../technical.html">Technical Lab</a></li>
+            <li><a href="../../feed.xml">RSS feed</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Connect">
+          <p class="site-footer__title">Connect</p>
+          <ul>
+            <li><a href="../../contact.html">Contact</a></li>
+            <li><a href="https://www.linkedin.com/in/walidkhb" rel="me noopener" target="_blank">LinkedIn</a></li>
+            <li><a href="https://medium.com/@walidkhb" rel="me noopener" target="_blank">Medium</a></li>
+            <li><a href="https://github.com/walidkhb" rel="me noopener" target="_blank">GitHub</a></li>
+            <li><a href="../../assets/Waleed-Albadawi-CV.pdf">Download CV</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__base">
+        <span>&copy; 2026 Waleed Albadawi</span>
+        <span>Views are my own and do not represent my employer.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/main.js?v=20261128e"></script>
+  <script>
+    (function(){
+      var sections = document.querySelectorAll('.lab-article__body h2[id]');
+      var links = document.querySelectorAll('.lab-article__toc-list a');
+      if (!sections.length || !links.length) return;
+      function onScroll(){
+        var fromTop = window.scrollY + 120;
+        var current = sections[0].id;
+        sections.forEach(function(s){ if (s.offsetTop <= fromTop) current = s.id; });
+        links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href') === '#' + current); });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
