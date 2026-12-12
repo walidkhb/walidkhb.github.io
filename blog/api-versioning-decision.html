@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice &mdash; Waleed Albadawi</title>
+  <meta name="description" content="A bank's API versioning policy is not an engineering standard. It is a commercial commitment to every consumer who has certified against your contract. The decisions that belong above the engineering team: who owns the sunset date, what happens to Open Banking TPPs who don't migrate, and what SAMA will ask for.">
+  <meta name="twitter:image:alt" content="Waleed Albadawi &mdash; technology executive, Riyadh">
+  <link rel="canonical" href="https://www.wbadawi.info/blog/api-versioning-decision.html">
+  <meta property="og:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The API Versioning Decision &mdash; Waleed Albadawi">
+  <meta name="twitter:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <link rel="alternate" type="application/rss+xml" title="Waleed Albadawi &mdash; Insights" href="/feed.xml">
+
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-12">
+  <meta property="article:modified_time" content="2026-12-12">
+  <meta property="og:title" content="The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice &mdash; Waleed Albadawi">
+  <meta property="og:description" content="Who owns the sunset date, what SAMA will ask for, and why the migration window for an Open Banking API is a commercial negotiation, not a technical timeline.">
+  <meta property="og:url" content="https://www.wbadawi.info/blog/api-versioning-decision.html">
+  <meta property="og:site_name" content="Waleed Albadawi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice">
+  <meta name="twitter:description" content="The sunset date is not a technical parameter. It is a commercial promise. The engineering team can propose it; they cannot make it.">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/img/favicon-192.png">
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CM7GZQSLWB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-CM7GZQSLWB');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128e">
+
+  <style>
+    .breadcrumb { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 0.4rem; }
+    .article-body p { font-size: 0.9375rem; color: var(--color-text-secondary); line-height: 1.8; }
+    .article-body p strong { color: var(--color-text); }
+    .article-body blockquote { border-left: 2px solid var(--color-accent); padding: 1rem 1.5rem; margin: 1.5rem 0; background: var(--color-surface); border-radius: 0 var(--radius) var(--radius) 0; }
+    .article-body blockquote p { color: var(--color-text); font-size: 1rem; margin-bottom: 0; font-style: italic; }
+    .article-section { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-accent); margin-top: 2rem; margin-bottom: 0.75rem; font-weight: 600; }
+  </style>
+  <link rel="stylesheet" href="../assets/css/insights.css?v=20261128e">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice",
+    "description": "A bank's API versioning policy is not an engineering standard. It is a commercial commitment to every consumer who has certified against your contract. The decisions that belong above the engineering team: who owns the sunset date, what happens to Open Banking TPPs who don't migrate, and what SAMA will ask for.",
+    "image": "https://www.wbadawi.info/assets/img/og-image.png",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "author": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "publisher": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.wbadawi.info/blog/api-versioning-decision.html"
+    },
+    "url": "https://www.wbadawi.info/blog/api-versioning-decision.html",
+    "isPartOf": {
+      "@type": "Blog",
+      "name": "Insights &mdash; Waleed Albadawi",
+      "url": "https://www.wbadawi.info/blog.html"
+    },
+    "articleSection": "Decision briefs",
+    "inLanguage": "en",
+    "wordCount": 1050,
+    "timeRequired": "PT5M"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.wbadawi.info/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Insights",
+        "item": "https://www.wbadawi.info/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Decision briefs",
+        "item": "https://www.wbadawi.info/blog.html#decision-briefs"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice",
+        "item": "https://www.wbadawi.info/blog/api-versioning-decision.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="header">
+    <div class="site-header__inner">
+      <a href="../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+      <nav class="site-nav" id="nav" aria-label="Main navigation">
+        <a href="../about.html">About</a>
+        <a href="../experience.html">Experience</a>
+        <a href="../projects.html">Transformations</a>
+        <a href="../blog.html" class="active" aria-current="page">Insights</a>
+        <a href="../technical.html">Lab</a>
+        <a href="../resume.html">Resume</a>
+        <a href="../contact.html" class="site-nav__cta">Contact</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../blog.html">Insights</a><span aria-hidden="true">/</span><a href="../blog.html#decision-briefs">Decision briefs</a></nav>
+      <h1 class="insights-title">The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice</h1>
+      <div class="article-meta insights-meta">
+        <span class="article-meta__item">By <a href="../about.html" rel="author">Waleed Albadawi</a></span>
+        <span class="article-meta__item"><time datetime="2026-12-12">12 December 2026</time></span>
+        <span class="article-meta__item">5 min read</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container container--narrow">
+      <div class="article-body fade-in">
+
+        <p>Every bank that has shipped a public API has, at some point, described a breaking change as an &ldquo;API update.&rdquo; The euphemism is appealing because it makes the change sound like a software release &mdash; something the engineering team handles, documents in a changelog, and ships on a sprint cadence. The reality is different. A breaking change to a published API is a commercial event: it unilaterally changes the terms under which every certified consumer agreed to use that API. The engineering team can design the new version, build it, and instrument it. They cannot decide the sunset date, negotiate migration extensions with Open Banking TPPs, or accept regulatory liability on behalf of the bank for an availability event caused by an inadequate migration window. Those decisions belong above the engineering team, and they need to be made before the new version launches, not after the support tickets arrive.</p>
+
+        <h2 class="article-section">What the decision is</h2>
+
+        <p>The API versioning decision has two components that require VP-level ownership. The first is the <strong>sunset date</strong>. Every breaking change requires a parallel-run period during which both the old and new versions are live and both are actively maintained. The sunset date &mdash; the date on which the old version will return HTTP 410 for all requests &mdash; is not a technical parameter. It is a commercial promise. It determines how much time consumers have to plan, test, certify, and deploy against the new version. For Open Banking APIs, SAMA&rsquo;s operational resilience framework establishes a minimum migration notice period for published interfaces. For internal partner APIs, the equivalent is the contractual SLA with that partner. Neither of these is a decision the engineering team can make alone, because neither of them is a decision they are accountable for if it goes wrong.</p>
+
+        <blockquote>
+          <p>The sunset date is the moment the bank decides to impose a hard deadline on every consumer of that API. Setting it without consulting those consumers is the same as amending a contract without notifying the counterparty.</p>
+        </blockquote>
+
+        <p>The second component is the <strong>extension policy</strong>: what happens to a consumer who has not migrated by the sunset date? The engineering team cannot grant extensions &mdash; an extension means keeping v1 live past its planned retirement, which means maintaining a deprecated backend, keeping the dual-run routing in the gateway, and continuing to monitor v1 error rates. All of that has a cost. The decision to absorb that cost (or to pass it to the consumer as a commercial charge) requires an owner with authority over the bank&rsquo;s API programme, not an authority over its CI pipeline.</p>
+
+        <h2 class="article-section">What the regulator will ask</h2>
+
+        <p>SAMA&rsquo;s operational resilience framework requires that every change to an interface in the payment processing chain is documented, tested, and reversible within a defined recovery time objective. For a published API, the documentation requirement means the bank must be able to produce, on request: the date the breaking change was announced to consumers, the notification method, the list of consumers who were notified, the migration guide provided, and the evidence that migration progress was monitored before the sunset date. This is not a hypothetical audit scenario &mdash; any Open Banking consumer who files a complaint with SAMA after their app stops working because of an API change will trigger exactly this review.</p>
+
+        <p>The ISO&nbsp;20022 migration adds a parallel dimension. If the bank is simultaneously introducing a new REST API version and migrating from MT to MX payment formats, the two migrations may affect the same consumer at the same time. SAMA will want to see that the two migration timelines were coordinated: that the bank did not require a consumer to certify against PAIN v9 and migrate to REST v2 within the same six-month window, and that the total migration burden on any single consumer was considered in the programme planning. This is a programme management decision, not an engineering decision.</p>
+
+        <h2 class="article-section">The business trade-off</h2>
+
+        <p>The dual-run period for a breaking API change is expensive. The old version requires a live backend service, gateway routing rules, monitoring dashboards, Pact contract verification, and on-call coverage for incidents. The new version requires all of these in addition. The more consumers are on the old version for longer, the longer this cost runs. Banks that want to minimise dual-run cost are therefore incentivised to set aggressive sunset dates &mdash; which creates friction with consumers who need more time to certify and deploy.</p>
+
+        <p>The business case for a generous sunset window is the reverse argument. An Open Banking TPP that cannot migrate in time because the bank set a six-week sunset date has three options: file a complaint with SAMA, escalate through its trade association, or publicly announce that the bank&rsquo;s API programme is unreliable. All three options damage the bank&rsquo;s open banking ecosystem more than the incremental cost of an extra three months of dual-run. The finance team should model both sides: the certain cost of the extended dual-run, and the expected cost of a regulatory complaint or ecosystem churn, weighted by its probability. In almost every case where the API serves external certified partners, the extended migration window wins.</p>
+
+        <p>The trade-off flips for internal APIs. A six-month sunset window for an API consumed only by in-house teams is usually too long &mdash; it creates the same operational overhead without the external partner risk. Internal APIs can carry a 60-to-90-day migration window, enforced through the internal API governance process rather than a commercial negotiation. The distinction between internal and external consumers should be explicit in the versioning policy, because the same sunset-date formula cannot serve both.</p>
+
+        <h2 class="article-section">What leadership must own</h2>
+
+        <p>Three decisions require VP-level ownership and cannot be delegated to the integration engineering team.</p>
+
+        <p>The first is the <strong>consumer notification commitment</strong>. The bank must have a named owner for the process of notifying every certified consumer of a breaking change. For Open Banking APIs, this is a regulatory obligation: SAMA expects the bank to demonstrate that notification was sent, received, and acknowledged. The engineering team can build the notification mechanism; they cannot be the owner who is accountable to SAMA if notification was inadequate. That accountability belongs to the VP who signs the bank&rsquo;s open banking programme commitments.</p>
+
+        <p>The second is <strong>the sunset date authority</strong>. Setting the sunset date for an Open Banking API is a decision with direct regulatory and commercial consequences. The engineering team should propose the date based on the complexity of the migration, the number of consumers, and the resource cost of maintaining the dual-run. The VP must review the proposal against the contractual obligations to those consumers and the bank&rsquo;s regulatory commitments, and approve or revise it. This approval must be a written record &mdash; not an email thread, not a Jira comment. It is an artefact the bank may need to produce in a SAMA audit.</p>
+
+        <p>The third is the <strong>decommission authority</strong>. The engineering team can confirm when v1 traffic has reached zero. They cannot decide when it is safe to decommission the v1 backend and gateway route, because that decision requires confirming that no consumer is relying on v1 through any undocumented channel &mdash; a batch job, a monitoring system, a third-party integration that was not in the subscriber registry. The decommission authority belongs to the VP who can require every business unit to attest that they have no undocumented v1 consumers, and who can accept the residual risk if that attestation turns out to be incomplete.</p>
+
+        <p style="margin-top:2rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--color-text-muted);">For the engineering depth behind these decisions &mdash; URI vs header vs media-type versioning strategies, breaking-change classification for ISO&nbsp;20022, Sunset header (RFC&nbsp;8594) gateway policy on IBM API Connect and Kong, Pact JVM consumer contract testing, and the full six-step deprecation lifecycle &mdash; see the companion Lab article: <a href="../lab/api-gateway/api-versioning-governance.html" style="color:var(--color-accent);">API Versioning Governance: URI, Header and Contract-Testing for Financial APIs</a>.</p>
+
+      </div>
+
+        <!-- insights:end -->
+        <div class="insights-end">
+          <p class="insights-series-note">Part of the <a href="../blog.html#decision-briefs">Decision briefs</a> series: one architecture choice at a time, and the decisions that belong above it.</p>
+          <aside class="insights-author" aria-label="About the author">
+            <p class="insights-author__text">Waleed Albadawi is an enterprise technology and transformation executive in regulated banking who connects business strategy with engineering execution, turning fragmented technology delivery into governed, resilient, reusable institutional capability.</p>
+            <a class="insights-author__link" href="../about.html">About Waleed Albadawi &rarr;</a>
+          </aside>
+          <nav class="insights-related" aria-labelledby="related-heading">
+            <h2 id="related-heading" class="insights-related__heading">Related insights</h2>
+            <div class="insights-related__grid">
+              <a class="thinking-card" href="rate-limiting-decision.html">
+                <span class="thinking-card__topic">Decision brief &middot; 8 min read</span>
+                <span class="thinking-card__title">Rate Limiting: Limits as Commercial Terms with Named Owners</span>
+              </a>
+              <a class="thinking-card" href="open-banking-conformance-decision.html">
+                <span class="thinking-card__topic">Decision brief &middot; 5 min read</span>
+                <span class="thinking-card__title">Open Banking Conformance: A Capability You Operate, Not a Certificate</span>
+              </a>
+              <a class="thinking-card" href="fapi-2-decision.html">
+                <span class="thinking-card__topic">Decision brief &middot; 7 min read</span>
+                <span class="thinking-card__title">FAPI 2.0: The Identity and Consent Decisions Behind the Profile</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+        <!-- /insights:end -->
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a href="../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+          <p>Enterprise technology and transformation executive. Riyadh, Saudi Arabia.</p>
+        </div>
+        <nav class="site-footer__col" aria-label="Explore">
+          <p class="site-footer__title">Explore</p>
+          <ul>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../experience.html">Experience</a></li>
+            <li><a href="../projects.html">Transformations</a></li>
+            <li><a href="../expertise.html">Expertise</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Writing">
+          <p class="site-footer__title">Writing</p>
+          <ul>
+            <li><a href="../blog.html">Insights</a></li>
+            <li><a href="../technical.html">Technical Lab</a></li>
+            <li><a href="../feed.xml">RSS feed</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Connect">
+          <p class="site-footer__title">Connect</p>
+          <ul>
+            <li><a href="../contact.html">Contact</a></li>
+            <li><a href="https://www.linkedin.com/in/walidkhb" rel="me noopener" target="_blank">LinkedIn</a></li>
+            <li><a href="https://medium.com/@walidkhb" rel="me noopener" target="_blank">Medium</a></li>
+            <li><a href="https://github.com/walidkhb" rel="me noopener" target="_blank">GitHub</a></li>
+            <li><a href="../assets/Waleed-Albadawi-CV.pdf">Download CV</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__base">
+        <span>&copy; 2026 Waleed Albadawi</span>
+        <span>Views are my own and do not represent my employer.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=20261128e"></script>
+</body>
+</html>

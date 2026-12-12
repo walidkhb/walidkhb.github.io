@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CM7GZQSLWB"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CM7GZQSLWB');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Versioning Governance: URI, Header and Contract-Testing for Financial APIs &mdash; Lab &mdash; Waleed Albadawi</title>
+  <meta name="description" content="A production-grade guide to API versioning governance for financial services: URI vs header vs media-type strategies, breaking-change classification, Sunset header deprecation lifecycle, Pact JVM contract testing, IBM API Connect and Kong version routing, and ISO 20022 namespace versioning.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="API Versioning Governance: URI, Header and Contract-Testing for Financial APIs &mdash; Lab &mdash; Waleed Albadawi">
+  <meta property="og:description" content="URI, header and media-type versioning strategies, Pact contract testing, IBM API Connect routing, Kong version routing, and ISO 20022 namespace versioning for regulated financial APIs.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.wbadawi.info/lab/api-gateway/api-versioning-governance.html">
+  <meta property="og:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Waleed Albadawi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="API Versioning Governance: URI, Header and Contract-Testing for Financial APIs">
+  <meta name="twitter:description" content="URI, header and media-type versioning strategies, Pact contract testing, IBM API Connect routing, Kong version routing, and ISO 20022 namespace versioning for regulated financial APIs.">
+  <meta name="twitter:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Waleed Albadawi &mdash; Building technology organisations that scale">
+  <meta name="twitter:image:alt" content="Waleed Albadawi &mdash; technology executive, Riyadh">
+  <link rel="canonical" href="https://www.wbadawi.info/lab/api-gateway/api-versioning-governance.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../../assets/img/favicon-192.png">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261128e">
+  <link rel="stylesheet" href="../../assets/css/lab.css?v=20261128e">
+  <style>
+    .breadcrumb { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 0.4rem; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "API Versioning Governance: URI, Header and Contract-Testing for Financial APIs",
+    "description": "A production-grade guide to API versioning governance for financial services: URI vs header vs media-type strategies, breaking-change classification, Sunset header deprecation lifecycle, Pact JVM contract testing, IBM API Connect and Kong version routing, and ISO 20022 namespace versioning.",
+    "image": "https://www.wbadawi.info/assets/img/og-image.png",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "author": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "publisher": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.wbadawi.info/lab/api-gateway/api-versioning-governance.html"
+    },
+    "url": "https://www.wbadawi.info/lab/api-gateway/api-versioning-governance.html",
+    "inLanguage": "en",
+    "wordCount": 2800,
+    "isPartOf": {
+      "@type": "CollectionPage",
+      "name": "API Gateway &mdash; Technical Lab",
+      "url": "https://www.wbadawi.info/lab/api-gateway.html"
+    },
+    "proficiencyLevel": "Expert"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.wbadawi.info/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Technical Lab",
+        "item": "https://www.wbadawi.info/technical.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "API Gateway",
+        "item": "https://www.wbadawi.info/lab/api-gateway.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "API Versioning Governance",
+        "item": "https://www.wbadawi.info/lab/api-gateway/api-versioning-governance.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="header">
+    <div class="site-header__inner">
+      <a href="../../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+      <nav class="site-nav" id="nav" aria-label="Main navigation">
+        <a href="../../about.html">About</a>
+        <a href="../../experience.html">Experience</a>
+        <a href="../../projects.html">Transformations</a>
+        <a href="../../blog.html">Insights</a>
+        <a href="../../technical.html" class="active" aria-current="page">Lab</a>
+        <a href="../../resume.html">Resume</a>
+        <a href="../../contact.html" class="site-nav__cta">Contact</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+  <section class="page-header">
+    <div class="container container--wide">
+      <div class="lab-article__layout">
+        <div></div>
+        <div>
+          <div class="breadcrumb"><a href="../../technical.html">Lab</a><span>/</span><a href="../api-gateway.html">API Gateway</a><span>/</span>API Versioning Governance</div>
+          <span class="overline">Lab Article</span>
+          <h1>API Versioning Governance: URI, Header and Contract-Testing for Financial APIs</h1>
+          <div class="lab-byline">
+            <span>By <a href="../../about.html" rel="author">Waleed Albadawi</a></span>
+            <span>Published <time class="lab-byline__published" datetime="2026-12-12">12 December 2026</time></span>
+            <span>14 min read</span>
+          </div>
+          <p class="lead">Versioning an API is easy. Governing the full lifecycle &mdash; from the first breaking change to the final decommission of v1 &mdash; in a regulated bank that runs Open Banking, ISO&nbsp;20022 payments, and legacy SOAP adapters simultaneously is not. This article covers the strategies, the routing mechanics on IBM API Connect and Kong, Pact JVM contract testing, and the deprecation process that holds up under a SAMA audit.</p>
+          <p class="lab-disclaimer">Reference architecture with illustrative code &mdash; not a description of any specific organisation&rsquo;s production systems.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container container--wide">
+      <div class="lab-article__layout">
+
+        <nav class="lab-article__toc" aria-label="On this page">
+          <div class="lab-article__toc-title">On this page</div>
+          <ul class="lab-article__toc-list">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#strategies">Versioning strategies</a></li>
+            <li><a href="#breaking-changes">Breaking changes</a></li>
+            <li><a href="#deprecation-lifecycle">Deprecation lifecycle</a></li>
+            <li><a href="#pact">Contract testing with Pact</a></li>
+            <li><a href="#ibm-routing">IBM API Connect routing</a></li>
+            <li><a href="#kong-routing">Kong version routing</a></li>
+            <li><a href="#iso-20022">ISO 20022 versioning</a></li>
+            <li><a href="#governance">Governance process</a></li>
+            <li><a href="#pitfalls">Common pitfalls</a></li>
+            <li><a href="#decommission">The decommission gate</a></li>
+          </ul>
+        </nav>
+
+        <article class="lab-article__body">
+
+          <div class="article-meta">
+            <span class="article-meta__item"><strong>Stack:</strong> IBM API Connect 10 &middot; Kong Gateway 3.x &middot; Pact JVM 4.x</span>
+            <span class="article-meta__item"><strong>Audience:</strong> Engineers</span>
+            <span class="article-meta__item"><strong>Read:</strong> ~14 min</span>
+          </div>
+
+          <h2 id="overview">Overview</h2>
+          <p>API versioning is a symptom of evolution. The real governance problem is what happens between the moment you realise your API needs to change and the moment you can confirm that every consumer has migrated off the old version. In a retail bank that runs Open Banking APIs and ISO&nbsp;20022 payment messaging, that window is typically 12 to 18 months &mdash; long enough that &ldquo;figure it out when we get there&rdquo; is not a plan. The gateway-layer mechanics (how to route by version, how to maintain two backend implementations simultaneously) are table stakes. The governance is what distinguishes the banks that complete the migration from the ones that run three parallel API versions indefinitely.</p>
+          <p>Three choices drive almost every other decision:</p>
+          <ul>
+            <li><strong>URI versioning</strong> (<code>/v1/payments</code>, <code>/v2/payments</code>): blunt, visible to consumers, natively supported by every gateway, easy to audit. The right choice for most financial APIs.</li>
+            <li><strong>Header versioning</strong> (<code>API-Version: 2</code>): elegant, hides the version from bookmarks and load balancers. Requires gateway routing config; consumer support varies.</li>
+            <li><strong>Content-type versioning</strong> (<code>Accept: application/vnd.bank.payment.v2+json</code>): the most expressive form; maps naturally to ISO&nbsp;20022 message type identifiers. High consumer friction; niche but useful for ISO&nbsp;20022-native integrations.</li>
+          </ul>
+
+          <div class="callout callout--note">
+            <div class="callout__title">The governance principle</div>
+            <p>Whatever versioning strategy you choose, the most important property is <strong>that it generates a written trace</strong>: the deprecated version, the sunset date, the consumers notified, the approval chain. That trace is what a SAMA audit will ask for when an Open Banking consumer complains that the API changed under them.</p>
+          </div>
+
+          <h2 id="strategies">Versioning strategies</h2>
+          <p>The table below summarises the three strategies against the properties that matter in a regulated financial services context.</p>
+
+          <table>
+            <thead>
+              <tr><th>Strategy</th><th>Example</th><th>Gateway routing</th><th>Breaking-change visibility</th><th>Consumer effort</th><th>Audit trail</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>URI path</strong></td><td><code>/v2/payments</code></td><td>Native &mdash; path prefix rule</td><td>High &mdash; URL change forces consumer update</td><td>Low &mdash; just update the base URL</td><td>Easy &mdash; version in every access log line</td></tr>
+              <tr><td><strong>Request header</strong></td><td><code>API-Version: 2</code></td><td>Gateway switch on header value</td><td>Medium &mdash; header is easy to miss</td><td>Medium &mdash; SDK or header injection needed</td><td>Requires explicit header logging config</td></tr>
+              <tr><td><strong>Media type</strong></td><td><code>Accept: vnd.bank.v2+json</code></td><td>Content-negotiation; needs config</td><td>Low &mdash; version buried in MIME type</td><td>High &mdash; bespoke per consumer</td><td>Requires Accept header logging</td></tr>
+            </tbody>
+          </table>
+
+          <p>URI versioning wins in most financial services contexts because:</p>
+          <ul>
+            <li><strong>It survives copy-paste.</strong> A consumer who hard-codes <code>https://api.acmebank.com/v1/payments/status</code> into a Postman collection or a YAML config will notice immediately when you retire v1 &mdash; the URL stops working. A consumer who hard-codes a header value will not notice until runtime.</li>
+            <li><strong>The version is in every access log line</strong>, without custom log config. A SAMA audit request for &ldquo;how many calls did we receive to deprecated endpoints in Q3?&rdquo; is a one-line Splunk query against the access log.</li>
+            <li><strong>IBM API Connect handles URI versioning via standard Catalog path routing.</strong> Kong handles it via route path prefix matching. No custom gateway policy required.</li>
+          </ul>
+          <p>Header versioning has a legitimate role in internal service-to-service APIs where the consumer base is small, fully controlled, and SDK-managed. It should not be the default for external APIs or for any API that an Open Banking third-party provider will consume.</p>
+
+          <div class="diagram" role="img" aria-label="API versioning routing topology: clients route to gateway which dispatches to v1 or v2 backends based on URI path prefix or header value, with a deprecation timeline below">
+            <div class="diagram__inner">
+              <svg width="780" height="380" viewBox="0 0 780 380" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+                <defs>
+                  <marker id="arv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#00d4aa"/>
+                  </marker>
+                  <marker id="arv2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#4a9eff"/>
+                  </marker>
+                  <marker id="arv3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+                  </marker>
+                </defs>
+
+                <!-- Clients -->
+                <rect x="10" y="55" width="130" height="52" rx="6" fill="#16161f" stroke="#00d4aa" stroke-width="1.5"/>
+                <text x="75" y="77" text-anchor="middle" fill="#e4e4e7" font-size="11" font-weight="600">Consumer A</text>
+                <text x="75" y="94" text-anchor="middle" fill="#71717a" font-size="9">GET /v1/payments</text>
+
+                <rect x="10" y="145" width="130" height="52" rx="6" fill="#16161f" stroke="#4a9eff" stroke-width="1.5"/>
+                <text x="75" y="167" text-anchor="middle" fill="#e4e4e7" font-size="11" font-weight="600">Consumer B</text>
+                <text x="75" y="184" text-anchor="middle" fill="#71717a" font-size="9">GET /v2/payments</text>
+
+                <rect x="10" y="235" width="130" height="52" rx="6" fill="#16161f" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="75" y="257" text-anchor="middle" fill="#e4e4e7" font-size="11" font-weight="600">Consumer C</text>
+                <text x="75" y="274" text-anchor="middle" fill="#71717a" font-size="9">API-Version: 2</text>
+
+                <!-- Gateway -->
+                <rect x="265" y="90" width="210" height="160" rx="8" fill="#1c1c28" stroke="#00d4aa" stroke-width="2"/>
+                <text x="370" y="119" text-anchor="middle" fill="#00d4aa" font-size="11" font-weight="600">API GATEWAY</text>
+                <text x="370" y="140" text-anchor="middle" fill="#e4e4e7" font-size="10">Route by URI prefix</text>
+                <text x="370" y="157" text-anchor="middle" fill="#e4e4e7" font-size="10">or API-Version header</text>
+                <line x1="285" y1="170" x2="455" y2="170" stroke="#71717a" stroke-width="0.5" stroke-dasharray="3 2"/>
+                <text x="370" y="189" text-anchor="middle" fill="#fbbf24" font-size="10">Sunset header on v1</text>
+                <text x="370" y="206" text-anchor="middle" fill="#71717a" font-size="9">responses (RFC 8594)</text>
+                <text x="370" y="237" text-anchor="middle" fill="#71717a" font-size="9">data plane</text>
+
+                <!-- Backends -->
+                <rect x="600" y="55" width="165" height="68" rx="6" fill="#16161f" stroke="#00d4aa" stroke-width="1.5"/>
+                <text x="682" y="80" text-anchor="middle" fill="#e4e4e7" font-size="11" font-weight="600">Backend v1</text>
+                <text x="682" y="97" text-anchor="middle" fill="#fbbf24" font-size="9">DEPRECATED</text>
+                <text x="682" y="113" text-anchor="middle" fill="#71717a" font-size="9">sunset: 2027-06-12</text>
+
+                <rect x="600" y="168" width="165" height="68" rx="6" fill="#16161f" stroke="#4a9eff" stroke-width="1.5"/>
+                <text x="682" y="193" text-anchor="middle" fill="#e4e4e7" font-size="11" font-weight="600">Backend v2</text>
+                <text x="682" y="210" text-anchor="middle" fill="#71717a" font-size="9">current &middot; ISO 20022</text>
+                <text x="682" y="226" text-anchor="middle" fill="#71717a" font-size="9">pain.001.001.09</text>
+
+                <!-- Arrows: clients to gateway -->
+                <line x1="140" y1="81" x2="263" y2="140" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arv1)"/>
+                <line x1="140" y1="171" x2="263" y2="175" stroke="#4a9eff" stroke-width="1.5" marker-end="url(#arv2)"/>
+                <line x1="140" y1="261" x2="263" y2="210" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arv3)"/>
+
+                <!-- Arrows: gateway to backends -->
+                <line x1="475" y1="148" x2="598" y2="98" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arv1)"/>
+                <line x1="475" y1="182" x2="598" y2="202" stroke="#4a9eff" stroke-width="1.5" marker-end="url(#arv2)"/>
+
+                <!-- Timeline -->
+                <text x="10" y="308" fill="#71717a" font-size="9" font-weight="600">DEPRECATION TIMELINE</text>
+                <line x1="10" y1="318" x2="760" y2="318" stroke="#71717a" stroke-width="0.5"/>
+                <circle cx="100" cy="318" r="4" fill="#00d4aa"/>
+                <text x="100" y="334" text-anchor="middle" fill="#e4e4e7" font-size="8">v2 launched</text>
+                <text x="100" y="345" text-anchor="middle" fill="#71717a" font-size="8">Dec 2026</text>
+                <circle cx="280" cy="318" r="4" fill="#fbbf24"/>
+                <text x="280" y="334" text-anchor="middle" fill="#e4e4e7" font-size="8">v1 deprecated</text>
+                <text x="280" y="345" text-anchor="middle" fill="#71717a" font-size="8">Dec 2026</text>
+                <circle cx="520" cy="318" r="4" fill="#ef4444"/>
+                <text x="520" y="334" text-anchor="middle" fill="#e4e4e7" font-size="8">v1 sunset (410)</text>
+                <text x="520" y="345" text-anchor="middle" fill="#71717a" font-size="8">Jun 2027</text>
+                <circle cx="700" cy="318" r="4" fill="#71717a"/>
+                <text x="700" y="334" text-anchor="middle" fill="#e4e4e7" font-size="8">v1 retired</text>
+                <text x="700" y="345" text-anchor="middle" fill="#71717a" font-size="8">Jul 2027</text>
+              </svg>
+            </div>
+            <div class="diagram__caption">Figure 1 &mdash; Version routing topology and six-month deprecation timeline</div>
+          </div>
+
+          <h2 id="breaking-changes">Breaking changes</h2>
+          <p>A breaking change is any modification to an API contract that forces an already-deployed consumer to change their code or configuration. The classification below determines whether you need a new version number. It is not academic &mdash; getting it wrong in either direction costs money: too conservative and you version for no reason; too lenient and a consumer has an incident at 2 a.m. on a Friday because you changed an enum.</p>
+
+          <table>
+            <thead>
+              <tr><th>Change type</th><th>Breaking?</th><th>ISO 20022 implication</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Remove a required or optional field</td><td><strong>Yes</strong></td><td>Removing a PAIN element that a consumer currently reads breaks their deserialisers</td></tr>
+              <tr><td>Add a required field</td><td><strong>Yes</strong></td><td>Existing payloads missing the field will now fail schema validation at the gateway</td></tr>
+              <tr><td>Rename a field</td><td><strong>Yes</strong></td><td>Field name change breaks all consumer JSON/XML parsers regardless of binding strategy</td></tr>
+              <tr><td>Narrow a type (string &rarr; enum)</td><td><strong>Yes</strong></td><td>Existing free-text values may no longer pass the new enum validation</td></tr>
+              <tr><td>Change a URI structure</td><td><strong>Yes</strong></td><td>All consumer base URLs and SDK configurations must be updated</td></tr>
+              <tr><td>Upgrade ISO 20022 namespace</td><td><strong>Yes</strong></td><td>pain.001.001.08 &rarr; pain.001.001.09: distinct XSD, schema mismatch on the gateway validator</td></tr>
+              <tr><td>Add an optional field</td><td>No</td><td>Consumers can ignore it; backward-compatible by definition</td></tr>
+              <tr><td>Add an enum value</td><td>No (usually)</td><td>Unless consumer uses exhaustive switch; flag in release notes regardless</td></tr>
+              <tr><td>Extend a string length limit</td><td>No</td><td>Wider is never narrower for the consumer; existing values still pass validation</td></tr>
+              <tr><td>Change an error message text</td><td>No</td><td>Consumers should not parse error text; if they do, that is their defect to fix</td></tr>
+            </tbody>
+          </table>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">The &ldquo;technically backward-compatible&rdquo; trap</div>
+            <p>Adding a new enum value is technically non-breaking only if every consumer uses a permissive parser for that field. In practice, generated OpenAPI client code often produces exhaustive switch statements. Before calling a change non-breaking, check whether any Open Banking consumer has a certified client SDK that may fail on new enum values. FAPI&nbsp;2.0 conformance suites do not test for this, but the consumer will file a support ticket when their certified app starts throwing a <code>400 Bad Request</code> after your enum extension. If you cannot verify all consumer SDKs, treat enum additions as potentially breaking and add them to the release notes with explicit guidance.</p>
+          </div>
+
+          <h2 id="deprecation-lifecycle">Deprecation lifecycle</h2>
+          <p>Deprecation is a promise with a date. Without a written sunset date, consumers will never migrate &mdash; they have no cost for not migrating. The lifecycle that holds up under SAMA scrutiny has six phases, and each one generates an artefact that goes into the API governance record.</p>
+
+          <ol class="step-list">
+            <li>
+              <h3>Launch v2 alongside v1 &mdash; notify all subscribers</h3>
+              <p>Both versions run in production simultaneously. The gateway routes by URI prefix. Consumer notifications go out the day v2 launches. The notification includes: the v2 base URL, the full change log (every breaking change, flagged), and the sunset date for v1. A minimum of 6 months from today for Open Banking APIs; 12 months is better for internal partners. The notification is a written record. Store it in the API registry alongside the change log.</p>
+            </li>
+            <li>
+              <h3>Mark v1 as deprecated in the portal</h3>
+              <p>In IBM API Connect, deprecate the v1 Product in the Developer Portal. This marks every subscription as &ldquo;deprecated plan&rdquo; and surfaces a banner to new consumers trying to subscribe. It does not break existing subscriptions. In Kong, label the v1 service with <code>tags: ["deprecated"]</code> and surface this in your internal service catalogue. No new subscriptions should be accepted to deprecated products after the deprecation date.</p>
+            </li>
+            <li>
+              <h3>Start returning the Sunset header on every v1 response</h3>
+              <p>RFC&nbsp;8594 defines the <code>Sunset</code> response header. Set it to the ISO&nbsp;8601 date at which v1 will return 410. The gateway adds this header via a response policy on the v1 assembly; the backend does not need to change. This gives consumers programmatic visibility into the deprecation timeline &mdash; a well-written client SDK will log a warning when it encounters this header.</p>
+
+              <div class="code-block">
+                <div class="code-block__header"><span>sunset-header-policy.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-c"># IBM API Connect — response policy on the v1 assembly</span>
+- <span class="tok-k">set-variable</span>:
+    <span class="tok-k">version</span>: <span class="tok-s">2.0.0</span>
+    <span class="tok-k">title</span>: <span class="tok-s">add-deprecation-headers</span>
+    <span class="tok-k">actions</span>:
+      - { <span class="tok-k">set</span>: <span class="tok-s">message.headers.Sunset</span>,
+          <span class="tok-k">value</span>: <span class="tok-s">"Fri, 12 Jun 2027 00:00:00 GMT"</span> }
+      - { <span class="tok-k">set</span>: <span class="tok-s">message.headers.Deprecation</span>,
+          <span class="tok-k">value</span>: <span class="tok-s">"Fri, 12 Dec 2026 00:00:00 GMT"</span> }
+      - { <span class="tok-k">set</span>: <span class="tok-s">message.headers.Link</span>,
+          <span class="tok-k">value</span>: <span class="tok-s">"&lt;https://api.acmebank.com/v2/payments&gt;; rel=\"successor-version\""</span> }</code></pre>
+              </div>
+            </li>
+            <li>
+              <h3>Track migration progress weekly</h3>
+              <p>Build a Grafana dashboard (or Splunk saved search) that shows, per subscriber, what percentage of their calls are going to v1 vs v2. The report goes to the API governance committee. Any subscriber below the weekly migration target gets a direct follow-up. Targets: 50% migrated after 2 months, 90% after 4 months, 100% after 5.5 months (before the 6-month sunset).</p>
+            </li>
+            <li>
+              <h3>Sunset: gateway returns 410 Gone</h3>
+              <p>On the sunset date, the gateway policy on v1 is updated to return HTTP&nbsp;410 for all requests &mdash; not routed to the backend at all. The body includes the successor URL. Keep the 410 response (not 404) because it communicates &ldquo;gone deliberately&rdquo;, which matters for SAMA incident reporting: a 410 is not an availability event.</p>
+
+              <div class="code-block">
+                <div class="code-block__header"><span>v1-sunset-policy.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-c"># Replace the v1 invoke policy with a 410 response on sunset day</span>
+- <span class="tok-k">set-variable</span>:
+    <span class="tok-k">title</span>: <span class="tok-s">return-410-gone</span>
+    <span class="tok-k">actions</span>:
+      - { <span class="tok-k">set</span>: <span class="tok-s">message.status.code</span>,    <span class="tok-k">value</span>: <span class="tok-s">"410"</span> }
+      - { <span class="tok-k">set</span>: <span class="tok-s">message.status.reason</span>,  <span class="tok-k">value</span>: <span class="tok-s">"Gone"</span> }
+      - { <span class="tok-k">set</span>: <span class="tok-s">message.body</span>, <span class="tok-k">value</span>: <span class="tok-s">'{"error":"API_SUNSET","message":"Payments v1 has been retired. Migrate to v2: https://api.acmebank.com/v2/payments"}'</span> }
+- <span class="tok-k">throw</span>:
+    <span class="tok-k">version</span>: <span class="tok-s">2.0.0</span>
+    <span class="tok-k">title</span>: <span class="tok-s">halt-processing</span>
+    <span class="tok-k">message</span>: <span class="tok-s">API v1 is retired</span></code></pre>
+              </div>
+            </li>
+            <li>
+              <h3>Decommission: remove backend and gateway route</h3>
+              <p>After 30 days at zero traffic (confirmed via gateway analytics), the v1 backend service and the v1 gateway route can be removed. Document the decommission date in the API registry. Archive the v1 contract in the Pact Broker &mdash; do not delete; the archived contract is a compliance record.</p>
+            </li>
+          </ol>
+
+          <h2 id="pact">Contract testing with Pact</h2>
+          <p>Gateway version routing tells you that traffic is reaching the right backend. Contract testing tells you that the right backend is still honouring the contract the consumer was given when they first subscribed. Pact JVM is the standard choice for Java/Spring-Boot backends; it integrates into a standard Maven/Gradle pipeline and feeds the Pact Broker.</p>
+          <p>The workflow is consumer-driven: the consumer defines the interactions they depend on, publishes their contract to the Pact Broker, and the provider verifies against those interactions on every CI build. If the provider breaks a contract &mdash; a developer removes an optional field that a consumer was actually reading &mdash; the CI build fails before anything reaches the gateway.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>PaymentsConsumerPactTest.java</span><span class="code-block__lang">java</span></div>
+<pre><code><span class="tok-c">// Consumer side: define the interaction the mobile-banking app depends on</span>
+<span class="tok-t">@ExtendWith</span>(PactConsumerTestExt.class)
+<span class="tok-t">@PactTestFor</span>(providerName = <span class="tok-s">"payments-service-v2"</span>, port = <span class="tok-s">"8080"</span>)
+<span class="tok-k">public class</span> <span class="tok-n">PaymentsConsumerPactTest</span> {
+
+    <span class="tok-t">@Pact</span>(consumer = <span class="tok-s">"mobile-banking"</span>)
+    <span class="tok-k">public</span> <span class="tok-n">RequestResponsePact</span> paymentStatusPact(<span class="tok-n">PactDslWithProvider</span> builder) {
+        <span class="tok-k">return</span> builder
+            .given(<span class="tok-s">"payment PAY-001 exists"</span>)
+            .uponReceiving(<span class="tok-s">"a request for payment status"</span>)
+                .path(<span class="tok-s">"/v2/payments/PAY-001/status"</span>)
+                .method(<span class="tok-s">"GET"</span>)
+                .headers(<span class="tok-s">"Authorization"</span>, <span class="tok-s">"Bearer &lt;token&gt;"</span>)
+            .willRespondWith()
+                .status(<span class="tok-n">200</span>)
+                .body(<span class="tok-k">new</span> PactDslJsonBody()
+                    .stringType(<span class="tok-s">"paymentId"</span>)
+                    .stringMatcher(<span class="tok-s">"status"</span>, <span class="tok-s">"PENDING|SETTLED|REJECTED"</span>, <span class="tok-s">"SETTLED"</span>)
+                    .decimalType(<span class="tok-s">"amount"</span>)
+                    .stringType(<span class="tok-s">"currency"</span>)
+                    .datetime(<span class="tok-s">"settledAt"</span>, <span class="tok-s">"yyyy-MM-dd'T'HH:mm:ssXXX"</span>))
+            .toPact();
+    }
+
+    <span class="tok-t">@Test</span>
+    <span class="tok-t">@PactTestFor</span>(pactMethod = <span class="tok-s">"paymentStatusPact"</span>)
+    <span class="tok-k">void</span> testPaymentStatus(<span class="tok-n">MockServer</span> mockServer) {
+        <span class="tok-n">PaymentStatus</span> status = <span class="tok-k">new</span> <span class="tok-n">PaymentsClient</span>(mockServer.getUrl())
+            .getStatus(<span class="tok-s">"PAY-001"</span>);
+        assertThat(status.getPaymentId()).isNotNull();
+        assertThat(status.getStatus()).isIn(<span class="tok-s">"PENDING"</span>, <span class="tok-s">"SETTLED"</span>, <span class="tok-s">"REJECTED"</span>);
+    }
+}</code></pre>
+          </div>
+
+          <div class="callout callout--note">
+            <div class="callout__title">Bi-directional contract testing for Open Banking TPPs</div>
+            <p>Pact JVM supports bi-directional contract testing (BDCT), where both the consumer and the provider upload their OpenAPI spec to the Pact Broker and the broker performs compatibility checking server-side. For Open Banking TPPs &mdash; where you do not control the consumer&rsquo;s codebase &mdash; BDCT lets you validate new API versions against publicly published consumer SDKs before you go live. The Pact Broker&rsquo;s &ldquo;can I deploy?&rdquo; check is the gate: the provider CI build will fail if deploying the new version would break any consumer currently verified in the broker. This is the most valuable form of contract testing for external partner APIs and Open Banking gateway environments.</p>
+          </div>
+
+          <h2 id="ibm-routing">IBM API Connect version routing</h2>
+          <p>In IBM API Connect, URI versioning is handled at the Product and Catalog level. Each API version is a separate Product with its own rate plans, approval settings, and visibility. The gateway routes by path prefix; the assembly does not need to know about versioning at all.</p>
+          <p>Deprecating a Product in IBM API Connect changes the Developer Portal behaviour: existing subscriptions are marked as &ldquo;deprecated plan&rdquo; with a migration banner, and new subscriptions require explicit admin approval (or can be blocked entirely via a custom form). This is different from retiring &mdash; deprecation leaves the route live; retirement removes it.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>payments-v2-product.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-k">product</span>: <span class="tok-s">1.0.0</span>
+<span class="tok-k">info</span>:
+  <span class="tok-k">name</span>: <span class="tok-s">payments-v2</span>
+  <span class="tok-k">title</span>: <span class="tok-s">Payments API v2</span>
+  <span class="tok-k">version</span>: <span class="tok-s">2.0.0</span>
+<span class="tok-k">visibility</span>:
+  <span class="tok-k">view</span>:   { <span class="tok-k">type</span>: <span class="tok-s">public</span> }
+  <span class="tok-k">subscribe</span>: { <span class="tok-k">type</span>: <span class="tok-s">authenticated</span> }
+<span class="tok-k">plans</span>:
+  <span class="tok-k">partner-standard</span>:
+    <span class="tok-k">title</span>: <span class="tok-s">Partner Standard</span>
+    <span class="tok-k">approval</span>: <span class="tok-n">true</span>
+    <span class="tok-k">rate-limits</span>:
+      <span class="tok-k">daily</span>:  { <span class="tok-k">value</span>: <span class="tok-s">100000/1day</span>, <span class="tok-k">hard-limit</span>: <span class="tok-n">true</span> }
+      <span class="tok-k">burst</span>:  { <span class="tok-k">value</span>: <span class="tok-s">50/1second</span>,   <span class="tok-k">hard-limit</span>: <span class="tok-n">true</span> }
+    <span class="tok-k">apis</span>: { <span class="tok-k">payments-v2</span>: {} }
+<span class="tok-k">apis</span>:
+  <span class="tok-k">payments-v2</span>:
+    <span class="tok-k">name</span>: <span class="tok-s">payments-v2</span>
+    <span class="tok-k">version</span>: <span class="tok-s">2.0.0</span>
+
+<span class="tok-c"># Deprecate v1 product via apic CLI — does not break existing subscriptions</span>
+<span class="tok-c"># apic products:set-deprecation payments-v1 --catalog production --org acme-org</span></code></pre>
+          </div>
+
+          <p>For header-based routing in IBM API Connect, the assembly uses a <code>switch</code> policy to branch on the <code>API-Version</code> header. This is the pattern for a single-path API that serves multiple versions without changing the URI:</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>header-version-assembly.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-k">assembly</span>:
+  <span class="tok-k">execute</span>:
+    - <span class="tok-k">switch</span>:
+        <span class="tok-k">version</span>: <span class="tok-s">2.0.0</span>
+        <span class="tok-k">title</span>: <span class="tok-s">route-by-version-header</span>
+        <span class="tok-k">case</span>:
+          - <span class="tok-k">condition</span>: <span class="tok-s">$$(request.headers['api-version']) = '2'</span>
+            <span class="tok-k">execute</span>:
+              - <span class="tok-k">invoke</span>:
+                  <span class="tok-k">target-url</span>: <span class="tok-s">$(target-url-v2)$(request.path)</span>
+                  <span class="tok-k">tls-profile</span>: <span class="tok-s">internal-mtls</span>
+        <span class="tok-k">otherwise</span>:
+          - <span class="tok-k">set-variable</span>:
+              <span class="tok-k">actions</span>:
+                - { <span class="tok-k">set</span>: <span class="tok-s">message.headers.Sunset</span>,
+                    <span class="tok-k">value</span>: <span class="tok-s">"Fri, 12 Jun 2027 00:00:00 GMT"</span> }
+          - <span class="tok-k">invoke</span>:
+              <span class="tok-k">target-url</span>: <span class="tok-s">$(target-url-v1)$(request.path)</span>
+              <span class="tok-k">tls-profile</span>: <span class="tok-s">internal-mtls</span></code></pre>
+          </div>
+
+          <h2 id="kong-routing">Kong version routing</h2>
+          <p>Kong routes by URI path prefix by default. For URI versioning, create two services and two routes. The <code>response-transformer</code> plugin adds the <code>Sunset</code> header to all v1 responses without touching the backend:</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>kong-versioned-routes.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-k">services</span>:
+  - <span class="tok-k">name</span>: <span class="tok-s">payments-v1</span>
+    <span class="tok-k">url</span>: <span class="tok-s">http://payments-backend-v1.svc.internal:8080</span>
+    <span class="tok-k">tags</span>: [<span class="tok-s">deprecated</span>]
+    <span class="tok-k">routes</span>:
+      - <span class="tok-k">name</span>: <span class="tok-s">payments-v1-route</span>
+        <span class="tok-k">paths</span>: [<span class="tok-s">/v1/payments</span>]
+        <span class="tok-k">strip_path</span>: <span class="tok-n">false</span>
+        <span class="tok-k">tags</span>: [<span class="tok-s">deprecated</span>]
+
+  - <span class="tok-k">name</span>: <span class="tok-s">payments-v2</span>
+    <span class="tok-k">url</span>: <span class="tok-s">http://payments-backend-v2.svc.internal:8080</span>
+    <span class="tok-k">routes</span>:
+      - <span class="tok-k">name</span>: <span class="tok-s">payments-v2-route</span>
+        <span class="tok-k">paths</span>: [<span class="tok-s">/v2/payments</span>]
+        <span class="tok-k">strip_path</span>: <span class="tok-n">false</span>
+
+<span class="tok-k">plugins</span>:
+  - <span class="tok-k">name</span>: <span class="tok-s">response-transformer</span>
+    <span class="tok-k">service</span>: { <span class="tok-k">name</span>: <span class="tok-s">payments-v1</span> }
+    <span class="tok-k">config</span>:
+      <span class="tok-k">add</span>:
+        <span class="tok-k">headers</span>:
+          - <span class="tok-s">Sunset:Fri, 12 Jun 2027 00:00:00 GMT</span>
+          - <span class="tok-s">Deprecation:Fri, 12 Dec 2026 00:00:00 GMT</span>
+          - <span class="tok-s">"Link:&lt;https://api.acmebank.com/v2/payments&gt;;rel=successor-version"</span></code></pre>
+          </div>
+
+          <p>For header-based version routing in Kong, use the <code>headers</code> match condition on a route and set explicit <code>priority</code> values so the header-matched route is evaluated before the default:</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>kong-header-version-route.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-k">routes</span>:
+  - <span class="tok-k">name</span>: <span class="tok-s">payments-header-v2</span>
+    <span class="tok-k">service</span>: { <span class="tok-k">name</span>: <span class="tok-s">payments-v2</span> }
+    <span class="tok-k">paths</span>: [<span class="tok-s">/payments</span>]
+    <span class="tok-k">headers</span>:
+      <span class="tok-k">API-Version</span>: [<span class="tok-s">"2"</span>]
+    <span class="tok-k">priority</span>: <span class="tok-n">100</span>          <span class="tok-c"># evaluated first</span>
+
+  - <span class="tok-k">name</span>: <span class="tok-s">payments-header-default</span>
+    <span class="tok-k">service</span>: { <span class="tok-k">name</span>: <span class="tok-s">payments-v1</span> }
+    <span class="tok-k">paths</span>: [<span class="tok-s">/payments</span>]
+    <span class="tok-k">priority</span>: <span class="tok-n">0</span>             <span class="tok-c"># fallback: no API-Version header &rarr; v1</span></code></pre>
+          </div>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Route priority in Kong</div>
+            <p>Kong evaluates routes from highest to lowest <code>priority</code>. The header-matched v2 route must have a higher priority than the catch-all v1 route, or every request (including those with <code>API-Version: 2</code>) will match v1 first. This is a silent misconfiguration: the gateway will not error &mdash; it will simply route everything to v1. Test explicitly with a header-present request against a staging environment before every production deployment that touches route configuration.</p>
+          </div>
+
+          <h2 id="iso-20022">ISO 20022 versioning</h2>
+          <p>ISO&nbsp;20022 messages carry their version in the XML namespace declaration. The Customer Credit Transfer Initiation (PAIN) message uses <code>pain.001.001.09</code> for version&nbsp;9 of the business message. Each version has a distinct XML namespace, and gateway-layer schema validation must reference the correct XSD for each namespace. During a phased migration from MT to MX (or from PAIN v8 to v9), the gateway must simultaneously support both namespaces and route each to the appropriate validator and backend.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>pain001-namespace-versions.xml</span><span class="code-block__lang">xml</span></div>
+<pre><code><span class="tok-c">&lt;!-- pain.001.001.08 — PAIN version 8 namespace --&gt;</span>
+<span class="tok-k">&lt;Document</span> <span class="tok-n">xmlns</span>=<span class="tok-s">"urn:iso:std:iso:20022:tech:xsd:pain.001.001.08"</span><span class="tok-k">&gt;</span>
+  <span class="tok-k">&lt;CstmrCdtTrfInitn&gt;</span>
+    <span class="tok-k">&lt;GrpHdr&gt;</span>
+      <span class="tok-k">&lt;MsgId&gt;</span>SAIB-20261212-001<span class="tok-k">&lt;/MsgId&gt;</span>
+      <span class="tok-k">&lt;CreDtTm&gt;</span>2026-12-12T09:00:00<span class="tok-k">&lt;/CreDtTm&gt;</span>
+      <span class="tok-k">&lt;NbOfTxs&gt;</span>1<span class="tok-k">&lt;/NbOfTxs&gt;</span>
+    <span class="tok-k">&lt;/GrpHdr&gt;</span>
+  <span class="tok-k">&lt;/CstmrCdtTrfInitn&gt;</span>
+<span class="tok-k">&lt;/Document&gt;</span>
+
+<span class="tok-c">&lt;!-- pain.001.001.09 — PAIN version 9 (new PurpCd codes, ProxyId type) --&gt;</span>
+<span class="tok-k">&lt;Document</span> <span class="tok-n">xmlns</span>=<span class="tok-s">"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"</span><span class="tok-k">&gt;</span>
+  <span class="tok-k">&lt;CstmrCdtTrfInitn&gt;</span>
+    <span class="tok-k">&lt;GrpHdr&gt;</span>
+      <span class="tok-k">&lt;MsgId&gt;</span>SAIB-20261212-002<span class="tok-k">&lt;/MsgId&gt;</span>
+      <span class="tok-k">&lt;CreDtTm&gt;</span>2026-12-12T09:01:00<span class="tok-k">&lt;/CreDtTm&gt;</span>
+      <span class="tok-k">&lt;NbOfTxs&gt;</span>1<span class="tok-k">&lt;/NbOfTxs&gt;</span>
+    <span class="tok-k">&lt;/GrpHdr&gt;</span>
+  <span class="tok-k">&lt;/CstmrCdtTrfInitn&gt;</span>
+<span class="tok-k">&lt;/Document&gt;</span></code></pre>
+          </div>
+
+          <p>The DataPower assembly detects the ISO&nbsp;20022 version from the XML namespace using GatewayScript and routes to the appropriate backend schema validator or coexistence translation layer:</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>iso20022-version-detect.js</span><span class="code-block__lang">javascript</span></div>
+<pre><code><span class="tok-c">// GatewayScript: detect ISO 20022 message version from the XML namespace</span>
+<span class="tok-k">var</span> body = apim.getvariable(<span class="tok-s">'message.body'</span>);
+<span class="tok-k">var</span> xmlStr = body ? body.toString() : <span class="tok-s">''</span>;
+
+<span class="tok-k">var</span> nsMatch = xmlStr.match(<span class="tok-s">/urn:iso:std:iso:20022:tech:xsd:([\w.]+)/</span>);
+<span class="tok-k">if</span> (nsMatch) {
+  <span class="tok-k">var</span> msgType = nsMatch[<span class="tok-n">1</span>];            <span class="tok-c">// e.g. 'pain.001.001.09'</span>
+  apim.setvariable(<span class="tok-s">'local.iso20022.msgType'</span>,   msgType);
+  <span class="tok-k">var</span> parts = msgType.split(<span class="tok-s">'.'</span>);
+  apim.setvariable(<span class="tok-s">'local.iso20022.version'</span>,
+    <span class="tok-n">parseInt</span>(parts[<span class="tok-n">3</span>], <span class="tok-n">10</span>));            <span class="tok-c">// e.g. 9</span>
+} <span class="tok-k">else</span> {
+  apim.setvariable(<span class="tok-s">'local.iso20022.version'</span>, <span class="tok-n">0</span>);
+  apim.error(<span class="tok-s">'ISO20022_NS_NOT_FOUND'</span>, <span class="tok-s">'400'</span>, <span class="tok-s">'No valid ISO 20022 namespace'</span>, <span class="tok-s">''</span>);
+}</code></pre>
+          </div>
+
+          <p>The detected version then drives a <code>switch</code> in the assembly: v9 messages route directly to the payment engine; v8 messages route to the coexistence translation layer, which uplifts them to v9 internally before forwarding. During a SAMA-sanctioned ISO&nbsp;20022 migration window, running both paths in production simultaneously is the standard coexistence pattern. Keep the coexistence translation path live until you have documented confirmation from every correspondent that they have upgraded their senders to v9.</p>
+
+          <h2 id="governance">Governance process</h2>
+          <p>The lifecycle steps above need a governance wrapper or they will not happen consistently across a team of 20+ engineers shipping 50+ APIs. The five steps below are what holds up under an API governance audit at a regulated bank.</p>
+
+          <ol class="step-list">
+            <li>
+              <h3>Register the change in the API registry</h3>
+              <p>Every breaking change to a published API must be logged before v2 development begins: the API name and version, the type of change (breaking/non-breaking), the planned v2 launch date, and the planned v1 sunset date. This record goes through a pull request reviewed by the API governance committee. It is the primary audit artefact. Without it, the bank cannot demonstrate to SAMA that the versioning programme was managed rather than improvised.</p>
+            </li>
+            <li>
+              <h3>Notify all subscribers in writing</h3>
+              <p>Extract the subscriber list from IBM API Connect Developer Portal or Kong&rsquo;s consumer registry. Send a written notification to every subscriber: the change log, the migration guide, the v2 endpoint URL, and the sunset date. For Open Banking TPPs, this notification must go to the developer contact on record and must be logged. Store the notification log in the API registry alongside the change record. Any subscriber who requests an extension to the sunset date must receive written approval and a revised sunset date, also logged.</p>
+            </li>
+            <li>
+              <h3>Launch v2 with Pact verification running in CI</h3>
+              <p>When v2 launches, the Pact Broker must be live and every consumer SDK the team controls must have a contract in the broker. Provider-side Pact verification runs on every CI build. If a consumer SDK breaks, the CI build for the provider fails before the change reaches a gateway. The API governance committee receives a weekly report of broken Pact verifications &mdash; a broken verification is an incident, not an engineering task to be quietly fixed.</p>
+            </li>
+            <li>
+              <h3>Track migration progress weekly; escalate stragglers</h3>
+              <p>Build a Grafana dashboard (or Splunk saved search) that shows, per subscriber, what percentage of their calls are going to v1 vs v2. The report goes to the API governance committee. Any subscriber below the weekly migration target gets a direct follow-up. Any subscriber still on v1 at the 4-month mark gets an escalation to their account manager. This is not optional for Open Banking TPPs &mdash; SAMA expects the bank to manage the migration actively.</p>
+            </li>
+            <li>
+              <h3>Close the decommission gate formally</h3>
+              <p>After the sunset date plus 30 days at zero v1 traffic (confirmed from the gateway access log), convene a formal decommission sign-off: API owner, API governance committee, and security team. Remove the v1 gateway route and product. Delete the v1 backend service. Archive the v1 Pact contract. Update the API registry entry to <code>status: decommissioned</code> with the decommission date. This is the official end of the dual-run period.</p>
+            </li>
+          </ol>
+
+          <h2 id="pitfalls">Common pitfalls</h2>
+
+          <div class="callout callout--danger">
+            <div class="callout__title">Infinite version proliferation</div>
+            <p>Every time a team launches a v3 without retiring v1, the operational cost of the API estate increases: another backend to operate, another rate-limit policy, another Pact contract, another monitoring dashboard, another line in the SAMA audit report. I have seen banks running v1, v2, v3 and v4 of the same API simultaneously because nobody owned the decommission gate. Treat the decommission of the previous version as a release criterion for the new version: v3 ships on the same day v1 is retired, or the RFC for v3 is blocked.</p>
+          </div>
+
+          <div class="callout callout--danger">
+            <div class="callout__title">Missing Sunset header from day one</div>
+            <p>If the gateway does not add the <code>Sunset</code> header to v1 responses from the day deprecation is announced, consumers have no programmatic signal that migration is required. They will discover the sunset on the day v1 returns 410, which is too late &mdash; and they will file a support ticket attributing the outage to the bank. The <code>Sunset</code> header is not a courtesy; it is the mechanism that shifts accountability for the migration to the consumer before the sunset day arrives.</p>
+          </div>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Pact verification not running in CI</div>
+            <p>Running Pact contract tests only before a planned API version bump is too late to catch unintended breaking changes. A developer who removes an optional field without realising it was in a consumer&rsquo;s contract will not trigger a versioning review &mdash; they will just ship the change. Pact verification in CI catches this before the change reaches the staging gateway. The Pact Broker&rsquo;s verification history is also a continuous compliance record: it shows the API governance committee that every provider change was verified against all known consumers before it was deployed.</p>
+          </div>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">ISO 20022 namespace drift from correspondents</div>
+            <p>When a third-party payment system sends an older ISO&nbsp;20022 namespace (<code>pain.001.001.07</code>) after the bank has migrated to v9 internally, the GatewayScript namespace detection will route it to the coexistence path. If the coexistence path has been decommissioned, the payment fails silently &mdash; the gateway returns 400 and the third party retries indefinitely. Keep the namespace detection logic and the coexistence translation layer in production until you have documented confirmation from every correspondent that they have upgraded their senders. This is a bilateral agreement, not a unilateral technical decision.</p>
+          </div>
+
+          <h2 id="decommission">The decommission gate</h2>
+          <p>The decommission gate is the governance event that marks the end of the dual-run period. Without it, the routing rules, the backend services, and the monitoring dashboards for the deprecated version remain live indefinitely. The gate has two hard criteria:</p>
+          <ul>
+            <li><strong>Zero v1 traffic for 30 consecutive business days.</strong> Confirmed from the gateway access log &mdash; not from the backend application log. The gateway log is the authoritative record; the backend log misses requests that were rejected at the gateway before reaching the backend. If any traffic arrives on day 29, the clock resets.</li>
+            <li><strong>Written decommission sign-off from the API owner, the API governance committee, and the security team.</strong> The security team sign-off matters because decommissioning a gateway route removes an audit point: if any consumer later claims they were routing to that endpoint, there must be a documented record that the route was removed with appropriate process and appropriate notice.</li>
+          </ul>
+          <p>After both criteria are met: remove the v1 gateway route and product, delete the v1 backend service, archive (do not delete) the v1 contract in the Pact Broker, and update the API registry entry to <code>status: decommissioned</code> with the decommission date. The archived Pact contract is a compliance record; it shows that at the time the API was retired, its behaviour had been verified against every known consumer. Keep it for the same retention period as the API access logs.</p>
+
+          <!-- lab-meta:start -->
+          <aside class="lab-author" aria-label="About the author">
+            <p class="lab-author__label">About the author</p>
+            <p class="lab-author__text">Waleed Albadawi is an enterprise technology and transformation executive in regulated banking who connects business strategy with engineering execution, turning fragmented technology delivery into governed, resilient, reusable institutional capability.</p>
+            <p class="lab-author__more"><a href="../../about.html">More about Waleed &rarr;</a></p>
+          </aside>
+
+          <aside class="lab-related" aria-label="Related reading">
+            <h2 class="lab-related__heading">Related reading</h2>
+            <ul class="lab-related__list">
+              <li><a class="lab-related__link" href="rate-limiting-and-throttling.html"><span class="lab-related__kicker">Lab &middot; API Gateway</span><span class="lab-related__name">Rate Limiting &amp; Throttling: Sliding Window, Token Bucket, and Open Banking Quota Compliance</span></a></li>
+              <li><a class="lab-related__link" href="kong-and-envoy.html"><span class="lab-related__kicker">Lab &middot; API Gateway</span><span class="lab-related__name">Kong &amp; Envoy at the Edge: Open-Source Gateway Strategies for Financial Services</span></a></li>
+              <li><a class="lab-related__link" href="../integration-patterns/iso-20022-transformation.html"><span class="lab-related__kicker">Lab &middot; Integration Patterns</span><span class="lab-related__name">ISO 20022 Transformation: MT-to-MX Mapping with IBM ACE</span></a></li>
+              <li><a class="lab-related__link lab-related__link--insights" href="../../blog/api-versioning-decision.html"><span class="lab-related__kicker">Insights &middot; the leadership decision</span><span class="lab-related__name">The API Versioning Decision: Why Breaking Changes Are a Commercial Commitment, Not an Engineering Choice</span></a></li>
+            </ul>
+          </aside>
+          <!-- lab-meta:end -->
+          <nav class="article-nav">
+            <a href="../api-gateway.html">
+              <div class="article-nav__label">&larr; Back to</div>
+              <div class="article-nav__title">API Gateway</div>
+            </a>
+            <a href="rate-limiting-and-throttling.html" class="article-nav__next">
+              <div class="article-nav__label">Related article</div>
+              <div class="article-nav__title">Rate Limiting &amp; Throttling &rarr;</div>
+            </a>
+          </nav>
+
+        </article>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a href="../../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+          <p>Enterprise technology and transformation executive. Riyadh, Saudi Arabia.</p>
+        </div>
+        <nav class="site-footer__col" aria-label="Explore">
+          <p class="site-footer__title">Explore</p>
+          <ul>
+            <li><a href="../../about.html">About</a></li>
+            <li><a href="../../experience.html">Experience</a></li>
+            <li><a href="../../projects.html">Transformations</a></li>
+            <li><a href="../../expertise.html">Expertise</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Writing">
+          <p class="site-footer__title">Writing</p>
+          <ul>
+            <li><a href="../../blog.html">Insights</a></li>
+            <li><a href="../../technical.html">Technical Lab</a></li>
+            <li><a href="../../feed.xml">RSS feed</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Connect">
+          <p class="site-footer__title">Connect</p>
+          <ul>
+            <li><a href="../../contact.html">Contact</a></li>
+            <li><a href="https://www.linkedin.com/in/walidkhb" rel="me noopener" target="_blank">LinkedIn</a></li>
+            <li><a href="https://medium.com/@walidkhb" rel="me noopener" target="_blank">Medium</a></li>
+            <li><a href="https://github.com/walidkhb" rel="me noopener" target="_blank">GitHub</a></li>
+            <li><a href="../../assets/Waleed-Albadawi-CV.pdf">Download CV</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__base">
+        <span>&copy; 2026 Waleed Albadawi</span>
+        <span>Views are my own and do not represent my employer.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/main.js?v=20261128e"></script>
+  <script>
+    // Scrollspy for TOC
+    (function(){
+      var sections = document.querySelectorAll('.lab-article__body h2[id]');
+      var links = document.querySelectorAll('.lab-article__toc-list a');
+      if (!sections.length || !links.length) return;
+
+      function onScroll(){
+        var fromTop = window.scrollY + 120;
+        var current = sections[0].id;
+        sections.forEach(function(s){
+          if (s.offsetTop <= fromTop) current = s.id;
+        });
+        links.forEach(function(l){
+          l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
