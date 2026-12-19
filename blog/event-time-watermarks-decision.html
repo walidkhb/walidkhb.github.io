@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control &mdash; Waleed Albadawi</title>
+  <meta name="description" content="Every real-time limit, alert and liquidity view runs on a clock. Choosing event time over arrival time, and deciding what happens to late events, is a leadership decision about defensible controls, not a stream-processing setting.">
+  <meta name="twitter:image:alt" content="Waleed Albadawi — technology executive, Riyadh">
+  <link rel="canonical" href="https://www.wbadawi.info/blog/event-time-watermarks-decision.html">
+  <meta property="og:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Late-Data Decision &mdash; Waleed Albadawi">
+  <meta name="twitter:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <link rel="alternate" type="application/rss+xml" title="Waleed Albadawi &mdash; Insights" href="/feed.xml">
+
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-19">
+  <meta property="article:modified_time" content="2026-12-19">
+  <meta property="og:title" content="Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control &mdash; Waleed Albadawi">
+  <meta property="og:description" content="A velocity limit is only as correct as its clock. The decision about event time, lateness and what happens to late transactions belongs to leadership.">
+  <meta property="og:url" content="https://www.wbadawi.info/blog/event-time-watermarks-decision.html">
+  <meta property="og:site_name" content="Waleed Albadawi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control">
+  <meta name="twitter:description" content="A velocity limit is only as correct as its clock. The decision about event time, lateness and what happens to late transactions belongs to leadership.">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/img/favicon-192.png">
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CM7GZQSLWB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-CM7GZQSLWB');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128e">
+
+  <style>
+    .breadcrumb { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 0.4rem; }
+    .article-body p { font-size: 0.9375rem; color: var(--color-text-secondary); line-height: 1.8; }
+    .article-body p strong { color: var(--color-text); }
+    .article-body blockquote { border-left: 2px solid var(--color-accent); padding: 1rem 1.5rem; margin: 1.5rem 0; background: var(--color-surface); border-radius: 0 var(--radius) var(--radius) 0; }
+    .article-body blockquote p { color: var(--color-text); font-size: 1rem; margin-bottom: 0; font-style: italic; }
+    .article-section { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-accent); margin-top: 2rem; margin-bottom: 0.75rem; font-weight: 600; }
+  </style>
+  <link rel="stylesheet" href="../assets/css/insights.css?v=20261128e">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control",
+    "description": "Every real-time limit, alert and liquidity view runs on a clock. Choosing event time over arrival time, and deciding what happens to late events, is a leadership decision about defensible controls, not a stream-processing setting.",
+    "image": "https://www.wbadawi.info/assets/img/og-image.png",
+    "datePublished": "2026-12-19",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "publisher": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.wbadawi.info/blog/event-time-watermarks-decision.html"
+    },
+    "url": "https://www.wbadawi.info/blog/event-time-watermarks-decision.html",
+    "isPartOf": {
+      "@type": "Blog",
+      "name": "Insights — Waleed Albadawi",
+      "url": "https://www.wbadawi.info/blog.html"
+    },
+    "articleSection": "Decision briefs",
+    "inLanguage": "en",
+    "wordCount": 1000,
+    "timeRequired": "PT5M"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.wbadawi.info/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Insights",
+        "item": "https://www.wbadawi.info/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Decision briefs",
+        "item": "https://www.wbadawi.info/blog.html#decision-briefs"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control",
+        "item": "https://www.wbadawi.info/blog/event-time-watermarks-decision.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="header">
+    <div class="site-header__inner">
+      <a href="../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+      <nav class="site-nav" id="nav" aria-label="Main navigation">
+        <a href="../about.html">About</a>
+        <a href="../experience.html">Experience</a>
+        <a href="../projects.html">Transformations</a>
+        <a href="../blog.html" class="active" aria-current="page">Insights</a>
+        <a href="../technical.html">Lab</a>
+        <a href="../resume.html">Resume</a>
+        <a href="../contact.html" class="site-nav__cta">Contact</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../blog.html">Insights</a><span aria-hidden="true">/</span><a href="../blog.html#decision-briefs">Decision briefs</a></nav>
+      <h1 class="insights-title">Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control</h1>
+      <div class="article-meta insights-meta">
+        <span class="article-meta__item">By <a href="../about.html" rel="author">Waleed Albadawi</a></span>
+        <span class="article-meta__item"><time datetime="2026-12-19">19 December 2026</time></span>
+        <span class="article-meta__item">5 min read</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container container--narrow">
+      <div class="article-body fade-in">
+
+        <p>Every real-time control a bank runs contains a clock. A limit of five transfers in ten minutes, an intraday liquidity position, a settlement cut-off alert: each is a calculation over a window of time. Which clock defines that window is rarely discussed above the engineering team, and it should be. It decides whether the control gives the same answer on a bad day as on a good one.</p>
+
+        <h2 class="article-section">What this decision actually is</h2>
+
+        <p>There are two options. The pipeline can use <strong>arrival time</strong>, meaning when the system happened to receive the event, or <strong>event time</strong>, meaning when the transaction actually occurred. Arrival time is simple and fast. It is also hostage to infrastructure health: if a consumer falls behind for two minutes after a deployment, every window shifts, and a customer near a limit is treated differently from one who transacted an hour earlier. Nobody sees an error. The numbers are simply wrong.</p>
+
+        <p>Event time fixes this, at a price. The system must decide how long to wait for stragglers before declaring a window complete, and what to do with events that arrive after that. That waiting period is a business trade-off dressed up as a setting: wait longer and the control is more accurate but slower to act; wait less and it is faster but occasionally wrong.</p>
+
+        <blockquote>
+          <p>The question for leadership is not &ldquo;do we process in real time?&rdquo; but &ldquo;when a transaction arrives late, who decided what happens to it, and can we show the examiner?&rdquo;</p>
+        </blockquote>
+
+        <h2 class="article-section">The regulatory angle</h2>
+
+        <p>SAMA&rsquo;s expectations around fraud, limits and operational resilience come down to demonstrability. A control that behaves differently depending on load cannot be demonstrated; it can only be described. Event-time processing makes replay deterministic: reprocess last Tuesday and you get last Tuesday&rsquo;s answers. That is what an examiner or internal audit needs when reconstructing why a payment was approved or held.</p>
+
+        <p>The second regulatory point is the fate of late events. A pipeline that silently discards them has an unrecorded gap in the control. A pipeline that routes them to a retained store, reconciles them in batch and raises an alert when one would have changed a decision has a documented exception process. The technology cost of the two is almost identical; the audit outcome is not.</p>
+
+        <h2 class="article-section">The business trade-off</h2>
+
+        <p>Three levers carry real business consequences, and each should have a named owner rather than an engineering default.</p>
+
+        <p><strong>The waiting period.</strong> Every second of slack is a second of delay before a window result is final. For an instant-payment limit, that may be unacceptable; for an end-of-day liquidity view, it is irrelevant. Different controls deserve different budgets, set by the product or risk owner who understands the cost of being slow against the cost of being wrong.</p>
+
+        <p><strong>The correction policy.</strong> If a late event corrects an earlier result, downstream systems must accept the update. Case management, limits engines and reporting need to handle a revised figure without double-counting. That is an integration cost that falls outside the streaming team&rsquo;s budget and has to be planned across teams.</p>
+
+        <p><strong>The exception handling.</strong> Events too late to correct a window still exist. Someone has to own the queue, review it and decide whether a breach that went unnoticed needs customer or regulator follow-up. Without an owner, the retained store becomes a graveyard that nobody reads.</p>
+
+        <h2 class="article-section">What leadership must decide</h2>
+
+        <p><strong>Which controls must be reproducible.</strong> Draw the line explicitly. Anything feeding a limit decision, a regulatory report or an audit trail runs on event time. Operational plumbing may use arrival time. Write the list down and review it each year.</p>
+
+        <p><strong>Who owns the trusted timestamp.</strong> A time that customer devices supply can be manipulated or simply wrong. Decide that the gateway or platform team stamps one authoritative time at the edge, and that all downstream systems use it. This is a platform standard, and it needs sponsorship because it touches every channel team.</p>
+
+        <p><strong>What lateness is acceptable per control, and who signs it off.</strong> The waiting period and correction window are risk parameters. They belong in the control&rsquo;s design record with an accountable owner, not in a configuration file only the engineers can read.</p>
+
+        <p><strong>What the team needs to ship.</strong> Time to measure real arrival patterns across peak days, a replay environment that can prove determinism, and agreement from downstream owners to accept corrections. Without these, the team will ship a default, and the default will be the one that is easiest to build, not the one that is easiest to defend.</p>
+
+        <p style="margin-top:2rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--color-text-muted);">For the engineering depth &mdash; watermark strategies, idle partitions, allowed lateness, side outputs and Flink SQL equivalents &mdash; see the companion Lab article: <a href="../lab/data-streaming/event-time-watermarks-and-late-data.html" style="color:var(--color-accent);">Data Streaming: Event Time, Watermarks and Late Data in Payment Streams</a>.</p>
+
+      </div>
+
+        <!-- insights:end -->
+        <div class="insights-end">
+          <p class="insights-series-note">Part of the <a href="../blog.html#decision-briefs">Decision briefs</a> series: one architecture choice at a time, and the decisions that belong above it.</p>
+          <aside class="insights-author" aria-label="About the author">
+            <p class="insights-author__text">Waleed Albadawi is an enterprise technology and transformation executive in regulated banking who connects business strategy with engineering execution, turning fragmented technology delivery into governed, resilient, reusable institutional capability.</p>
+            <a class="insights-author__link" href="../about.html">About Waleed Albadawi &rarr;</a>
+          </aside>
+          <nav class="insights-related" aria-labelledby="related-heading">
+            <h2 id="related-heading" class="insights-related__heading">Related insights</h2>
+            <div class="insights-related__grid">
+              <a class="thinking-card" href="stateful-stream-processing-decision.html">
+                <span class="thinking-card__topic">Decision brief &middot; 6 min read</span>
+                <span class="thinking-card__title">Stateful Stream Processing: The Infrastructure Decision Your Fraud and Risk Teams Cannot Afford to Get Wrong</span>
+              </a>
+              <a class="thinking-card" href="flink-on-openshift-decision.html">
+                <span class="thinking-card__topic">Decision brief &middot; 6 min read</span>
+                <span class="thinking-card__title">Running Flink in Production Is a Platform Commitment, Not a Developer Experiment</span>
+              </a>
+              <a class="thinking-card" href="asyncapi-event-contracts-decision.html">
+                <span class="thinking-card__topic">Decision brief &middot; 6 min read</span>
+                <span class="thinking-card__title">Event Contracts Are Governance, Not Documentation: The AsyncAPI Decision Every VP Defers Too Long</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+        <!-- /insights:end -->
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a href="../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+          <p>Enterprise technology and transformation executive. Riyadh, Saudi Arabia.</p>
+        </div>
+        <nav class="site-footer__col" aria-label="Explore">
+          <p class="site-footer__title">Explore</p>
+          <ul>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../experience.html">Experience</a></li>
+            <li><a href="../projects.html">Transformations</a></li>
+            <li><a href="../expertise.html">Expertise</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Writing">
+          <p class="site-footer__title">Writing</p>
+          <ul>
+            <li><a href="../blog.html">Insights</a></li>
+            <li><a href="../technical.html">Technical Lab</a></li>
+            <li><a href="../feed.xml">RSS feed</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Connect">
+          <p class="site-footer__title">Connect</p>
+          <ul>
+            <li><a href="../contact.html">Contact</a></li>
+            <li><a href="https://www.linkedin.com/in/walidkhb" rel="me noopener" target="_blank">LinkedIn</a></li>
+            <li><a href="https://medium.com/@walidkhb" rel="me noopener" target="_blank">Medium</a></li>
+            <li><a href="https://github.com/walidkhb" rel="me noopener" target="_blank">GitHub</a></li>
+            <li><a href="../assets/Waleed-Albadawi-CV.pdf">Download CV</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__base">
+        <span>&copy; 2026 Waleed Albadawi</span>
+        <span>Views are my own and do not represent my employer.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=20261128e"></script>
+</body>
+</html>

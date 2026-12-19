@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CM7GZQSLWB"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CM7GZQSLWB');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Streaming &mdash; Event Time, Watermarks and Late Data &mdash; Lab &mdash; Waleed Albadawi</title>
+  <meta name="description" content="How to choose event time over processing time in Apache Flink 1.19, tune bounded-out-of-orderness watermarks per source, handle idle partitions and late events with allowed lateness and side outputs, and keep payment velocity and settlement windows correct and auditable.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Data Streaming &mdash; Event Time, Watermarks and Late Data &mdash; Lab &mdash; Waleed Albadawi">
+  <meta property="og:description" content="Watermark strategy, idle sources, allowed lateness and late-data side outputs for payment streams on Flink 1.19.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.wbadawi.info/lab/data-streaming/event-time-watermarks-and-late-data.html">
+  <meta property="og:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Waleed Albadawi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Event Time, Watermarks and Late Data in Payment Streams">
+  <meta name="twitter:description" content="Watermarks, idle sources and late-data handling for payment windows on Flink.">
+  <meta name="twitter:image" content="https://www.wbadawi.info/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Waleed Albadawi — Building technology organisations that scale">
+  <meta name="twitter:image:alt" content="Waleed Albadawi — technology executive, Riyadh">
+  <link rel="canonical" href="https://www.wbadawi.info/lab/data-streaming/event-time-watermarks-and-late-data.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../../assets/img/favicon-192.png">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261128e">
+  <link rel="stylesheet" href="../../assets/css/lab.css?v=20261128e">
+  <style>
+    .breadcrumb { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 0.4rem; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Data Streaming: Event Time, Watermarks and Late Data in Payment Streams",
+    "description": "How to choose event time over processing time in Apache Flink 1.19, tune bounded-out-of-orderness watermarks per source, handle idle partitions and late events with allowed lateness and side outputs, and keep payment velocity and settlement windows correct and auditable.",
+    "image": "https://www.wbadawi.info/assets/img/og-image.png",
+    "datePublished": "2026-12-19",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "publisher": {
+      "@id": "https://www.wbadawi.info/#person",
+      "@type": "Person",
+      "name": "Waleed Albadawi"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.wbadawi.info/lab/data-streaming/event-time-watermarks-and-late-data.html"
+    },
+    "url": "https://www.wbadawi.info/lab/data-streaming/event-time-watermarks-and-late-data.html",
+    "inLanguage": "en",
+    "wordCount": 2900,
+    "isPartOf": {
+      "@type": "CollectionPage",
+      "name": "Data Streaming — Technical Lab",
+      "url": "https://www.wbadawi.info/lab/data-streaming.html"
+    },
+    "proficiencyLevel": "Expert"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.wbadawi.info/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Technical Lab",
+        "item": "https://www.wbadawi.info/technical.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Data Streaming",
+        "item": "https://www.wbadawi.info/lab/data-streaming.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Data Streaming: Event Time, Watermarks and Late Data in Payment Streams",
+        "item": "https://www.wbadawi.info/lab/data-streaming/event-time-watermarks-and-late-data.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="header">
+    <div class="site-header__inner">
+      <a href="../../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+      <nav class="site-nav" id="nav" aria-label="Main navigation">
+        <a href="../../about.html">About</a>
+        <a href="../../experience.html">Experience</a>
+        <a href="../../projects.html">Transformations</a>
+        <a href="../../blog.html">Insights</a>
+        <a href="../../technical.html" class="active" aria-current="page">Lab</a>
+        <a href="../../resume.html">Resume</a>
+        <a href="../../contact.html" class="site-nav__cta">Contact</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+  <section class="page-header">
+    <div class="container container--wide">
+      <div class="lab-article__layout">
+        <div></div>
+        <div>
+          <div class="breadcrumb"><a href="../../technical.html">Lab</a><span>/</span><a href="../data-streaming.html">Data Streaming</a><span>/</span>Event Time &amp; Late Data</div>
+          <span class="overline">Lab Article</span>
+          <h1>Data Streaming: Event Time, Watermarks and Late Data in Payment Streams</h1>
+          <div class="lab-byline">
+            <span>By <a href="../../about.html" rel="author">Waleed Albadawi</a></span>
+            <span>Published <time class="lab-byline__published" datetime="2026-12-19">19 December 2026</time></span>
+            <span>14 min read</span>
+          </div>
+          <p class="lead">Every windowed control in a payment stream &mdash; velocity limits, intraday liquidity, settlement cut-offs &mdash; is only as correct as its notion of time. This article covers choosing event time over processing time, sizing watermarks per source, surviving idle partitions, and routing late events to a place an auditor can find them.</p>
+          <p class="lab-disclaimer">Reference architecture with illustrative code &mdash; not a description of any specific organisation&rsquo;s production systems.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container container--wide">
+      <div class="lab-article__layout">
+
+        <nav class="lab-article__toc" aria-label="On this page">
+          <div class="lab-article__toc-title">On this page</div>
+          <ul class="lab-article__toc-list">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#which-clock">Which clock to trust</a></li>
+            <li><a href="#watermarks">Watermark strategy</a></li>
+            <li><a href="#idle">Idle partitions and alignment</a></li>
+            <li><a href="#late">Late data: three tiers</a></li>
+            <li><a href="#sql">The same rules in Flink SQL</a></li>
+            <li><a href="#build">Rolling it out</a></li>
+            <li><a href="#observability">Observability and replay</a></li>
+            <li><a href="#pitfalls">Common pitfalls</a></li>
+            <li><a href="#when-not">When processing time is fine</a></li>
+          </ul>
+        </nav>
+
+        <article class="lab-article__body">
+
+          <div class="article-meta">
+            <span class="article-meta__item"><strong>Stack:</strong> Apache Flink 1.19 &middot; Apache Kafka 3.7 &middot; Flink SQL &middot; RocksDB &middot; Prometheus</span>
+            <span class="article-meta__item"><strong>Audience:</strong> Engineers</span>
+            <span class="article-meta__item"><strong>Read:</strong> ~14 min</span>
+          </div>
+
+          <h2 id="overview">Overview</h2>
+          <p>A velocity limit that says &ldquo;no more than five transfers per card in ten minutes&rdquo; contains a clock. Which clock is a design decision, and it is made far too often by default. If the stream processor uses the time an event <em>arrived</em>, a Kafka consumer that falls two minutes behind after a rebalance shifts every window by two minutes. The control still runs, still produces numbers, and is quietly wrong.</p>
+          <p>The trade-off is simple to state. <strong>Event time</strong> makes results correct and reproducible, but forces you to decide how long to wait for stragglers. <strong>Processing time</strong> is cheap and immediate, but its results depend on the health of your own infrastructure. In a KSA bank, where SAMA expects controls to be demonstrable and replayable, the first is the default and the second needs a written justification.</p>
+
+          <div class="callout callout--note">
+            <div class="callout__title">What holds up in production</div>
+            <p>Event time everywhere a result is reported, reconciled or audited. Processing time only for operational plumbing such as heartbeats, rate shedding and TTL housekeeping. Never mix the two inside one window definition.</p>
+          </div>
+
+          <h2 id="which-clock">Which clock to trust</h2>
+          <p>A payment event carries at least three timestamps: when the customer initiated it (channel clock), when the gateway accepted it (ingest clock), and when Kafka stored it (broker append time). They disagree in ways that matter. Mobile channels batch and retry offline, so channel time can trail ingest by minutes. Broker append time is monotonic per partition but says nothing about business time.</p>
+
+          <table>
+            <thead>
+              <tr><th>Timestamp</th><th>Set by</th><th>Failure mode</th><th>Use for</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Channel event time</td><td>Mobile app / POS terminal</td><td>Device clock skew, offline queues, hostile clients</td><td>Rarely &mdash; only after skew validation</td></tr>
+              <tr><td>Gateway ingest time</td><td>API gateway on accept</td><td>Small, bounded by NTP discipline on the gateway tier</td><td>Velocity and limit windows (recommended)</td></tr>
+              <tr><td>Kafka <code>LogAppendTime</code></td><td>Broker</td><td>Reflects producer lag and outages, not business time</td><td>Operational lag metrics only</td></tr>
+              <tr><td>Flink processing time</td><td>Task manager wall clock</td><td>Changes with backlog, restarts and replay</td><td>Housekeeping timers, not reported results</td></tr>
+            </tbody>
+          </table>
+
+          <p>The pragmatic choice for most payment pipelines is the gateway ingest timestamp, stamped once by infrastructure you control and carried in the event envelope. It is trustworthy enough to audit and late only by network and queueing delay, not by a customer&rsquo;s phone being offline.</p>
+
+          <div class="callout callout--danger">
+            <div class="callout__title">Never trust a client clock for a control</div>
+            <p>If a window is keyed on a timestamp the customer&rsquo;s device supplied, an attacker can place events outside the window being evaluated. Validate channel time against ingest time and clamp or flag any event beyond an agreed skew budget.</p>
+          </div>
+
+          <h2 id="watermarks">Watermark strategy</h2>
+          <p>A watermark is the processor&rsquo;s claim that no events older than time <em>T</em> will arrive. Windows close when the watermark passes their end. Set it too tight and you drop real transactions as late; too loose and every window result is delayed by the slack you added. The slack is therefore a latency budget, and it should be derived from measured out-of-orderness, not guessed.</p>
+
+          <div class="diagram" role="img" aria-label="Watermark progress across three source partitions with the slowest partition holding back the minimum watermark">
+            <div class="diagram__inner">
+              <svg width="780" height="380" viewBox="0 0 780 380" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+                <defs>
+                  <marker id="wm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#00d4aa"/>
+                  </marker>
+                  <marker id="wm2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+                  </marker>
+                </defs>
+
+                <text x="20" y="28" fill="#71717a" font-size="10">KAFKA PARTITIONS</text>
+                <rect x="20" y="40" width="150" height="44" rx="5" fill="#16161f" stroke="#4a9eff"/>
+                <text x="95" y="60" text-anchor="middle" fill="#e4e4e7" font-size="10" font-weight="600">payments-0</text>
+                <text x="95" y="74" text-anchor="middle" fill="#71717a" font-size="8">WM = 10:04:40</text>
+
+                <rect x="20" y="110" width="150" height="44" rx="5" fill="#16161f" stroke="#4a9eff"/>
+                <text x="95" y="130" text-anchor="middle" fill="#e4e4e7" font-size="10" font-weight="600">payments-1</text>
+                <text x="95" y="144" text-anchor="middle" fill="#71717a" font-size="8">WM = 10:04:35</text>
+
+                <rect x="20" y="180" width="150" height="44" rx="5" fill="#16161f" stroke="#fbbf24"/>
+                <text x="95" y="200" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="600">payments-2 (idle)</text>
+                <text x="95" y="214" text-anchor="middle" fill="#71717a" font-size="8">WM = 10:00:12 (stuck)</text>
+
+                <rect x="250" y="70" width="190" height="130" rx="6" fill="#0f0f16" stroke="#a78bfa" stroke-dasharray="4 2"/>
+                <text x="345" y="92" text-anchor="middle" fill="#a78bfa" font-size="9" font-weight="600">KEYED OPERATOR</text>
+                <text x="345" y="118" text-anchor="middle" fill="#e4e4e7" font-size="10">min(WM of inputs)</text>
+                <text x="345" y="138" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="600">= 10:00:12</text>
+                <text x="345" y="162" text-anchor="middle" fill="#71717a" font-size="8">windows ending after this</text>
+                <text x="345" y="174" text-anchor="middle" fill="#71717a" font-size="8">time stay open</text>
+
+                <rect x="520" y="40" width="240" height="60" rx="5" fill="#16161f" stroke="#00d4aa"/>
+                <text x="640" y="62" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="600">on-time window result</text>
+                <text x="640" y="78" text-anchor="middle" fill="#71717a" font-size="8">fires when WM passes window end</text>
+
+                <rect x="520" y="120" width="240" height="60" rx="5" fill="#16161f" stroke="#a78bfa"/>
+                <text x="640" y="142" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="600">allowed-lateness update</text>
+                <text x="640" y="158" text-anchor="middle" fill="#71717a" font-size="8">re-fires with corrected value</text>
+
+                <rect x="520" y="200" width="240" height="60" rx="5" fill="#16161f" stroke="#ef4444"/>
+                <text x="640" y="222" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="600">late-events side output</text>
+                <text x="640" y="238" text-anchor="middle" fill="#71717a" font-size="8">too late &rarr; Kafka topic for review</text>
+
+                <rect x="20" y="290" width="740" height="64" rx="5" fill="#1c1c28" stroke="#fbbf24" stroke-dasharray="3 2"/>
+                <text x="390" y="314" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="600">One idle partition freezes the minimum watermark</text>
+                <text x="390" y="332" text-anchor="middle" fill="#71717a" font-size="9">fix: withIdleness() + watermark alignment, otherwise no window closes and state grows unbounded</text>
+
+                <line x1="170" y1="62" x2="248" y2="110" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#wm1)"/>
+                <line x1="170" y1="132" x2="248" y2="135" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#wm1)"/>
+                <line x1="170" y1="202" x2="248" y2="160" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#wm1)"/>
+                <line x1="440" y1="110" x2="518" y2="70" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#wm1)"/>
+                <line x1="440" y1="135" x2="518" y2="150" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#wm2)"/>
+                <line x1="440" y1="160" x2="518" y2="230" stroke="#ef4444" stroke-width="1.5" marker-end="url(#wm1)"/>
+              </svg>
+            </div>
+            <div class="diagram__caption">Figure 1 &mdash; Watermarks merge by minimum across inputs; a stuck partition holds back every window downstream</div>
+          </div>
+
+          <p>Start from data. Compute the p99 of <code>ingest_time &minus; event_time</code> per source for a representative week, add a safety margin, and set the bound there. Re-measure after every channel release.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>PaymentVelocityJob.java</span><span class="code-block__lang">java</span></div>
+<pre><code><span class="tok-c">// Bounded out-of-orderness sized from measured p99, per source</span>
+<span class="tok-t">WatermarkStrategy</span>&lt;<span class="tok-t">PaymentEvent</span>&gt; strategy = <span class="tok-t">WatermarkStrategy</span>
+    .&lt;<span class="tok-t">PaymentEvent</span>&gt;forBoundedOutOfOrderness(<span class="tok-t">Duration</span>.ofSeconds(<span class="tok-n">20</span>))
+    .withTimestampAssigner((e, ts) -&gt; e.gatewayIngestMillis())
+    .withIdleness(<span class="tok-t">Duration</span>.ofMinutes(<span class="tok-n">1</span>))
+    .withWatermarkAlignment(<span class="tok-s">"payments"</span>, <span class="tok-t">Duration</span>.ofSeconds(<span class="tok-n">30</span>), <span class="tok-t">Duration</span>.ofSeconds(<span class="tok-n">1</span>));
+
+<span class="tok-t">DataStream</span>&lt;<span class="tok-t">PaymentEvent</span>&gt; payments = env.fromSource(
+    kafkaSource, strategy, <span class="tok-s">"payments-source"</span>);
+
+<span class="tok-t">OutputTag</span>&lt;<span class="tok-t">PaymentEvent</span>&gt; LATE = <span class="tok-k">new</span> <span class="tok-t">OutputTag</span>&lt;&gt;(<span class="tok-s">"late-payments"</span>) {};
+
+<span class="tok-t">SingleOutputStreamOperator</span>&lt;<span class="tok-t">VelocityResult</span>&gt; velocity = payments
+    .keyBy(<span class="tok-t">PaymentEvent</span>::cardId)
+    .window(<span class="tok-t">TumblingEventTimeWindows</span>.of(<span class="tok-t">Time</span>.minutes(<span class="tok-n">10</span>)))
+    .allowedLateness(<span class="tok-t">Time</span>.minutes(<span class="tok-n">2</span>))
+    .sideOutputLateData(LATE)
+    .aggregate(<span class="tok-k">new</span> <span class="tok-t">VelocityAggregate</span>());
+
+velocity.getSideOutput(LATE).sinkTo(lateEventsKafkaSink);</code></pre>
+          </div>
+
+          <h2 id="idle">Idle partitions and alignment</h2>
+          <p>Flink combines the watermarks of all input partitions by taking the minimum. A single quiet partition, for example a low-traffic corridor or a partition with no keys assigned during an off-peak night, freezes that minimum. Windows never close, results never emit, and keyed state grows until the job falls over. <code>withIdleness</code> tells Flink to exclude a silent partition from the minimum after a timeout.</p>
+          <p>The opposite problem is a source that runs ahead. During a catch-up after an outage, a fast partition races its watermark far beyond a slow one, and events from the slow partition become &ldquo;late&rdquo; even though nothing is wrong. Watermark alignment pauses the fast reader until the slowest is within the configured drift.</p>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Idleness trades correctness for liveness</div>
+            <p>If a partition is marked idle and then resumes with events behind the advanced watermark, those events are late. Choose an idleness timeout comfortably longer than the longest legitimate quiet period for the busiest corridor, not for the average one.</p>
+          </div>
+
+          <h2 id="late">Late data: three tiers</h2>
+          <p>&ldquo;Late&rdquo; is not binary. Treat it as three tiers, each with an owner and a destination:</p>
+          <ul>
+            <li><strong>Tier 1 &mdash; within the watermark slack.</strong> Handled silently; the window has not yet fired.</li>
+            <li><strong>Tier 2 &mdash; within allowed lateness.</strong> The window fires again with a corrected value. Downstream consumers must accept updates, which means upserts keyed on <code>(card_id, window_end)</code>, not appends.</li>
+            <li><strong>Tier 3 &mdash; beyond allowed lateness.</strong> Dropped from the window, but never from the record. Route to a side output, keep for the retention period, and reconcile in batch.</li>
+          </ul>
+          <p>The side output is the audit control. A pipeline that counts and discards late events cannot answer the examiner&rsquo;s question &ldquo;what happened to the transaction at 10:03:07?&rdquo;. A pipeline that routes them to a topic can.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>late-events-sink.yaml</span><span class="code-block__lang">yaml</span></div>
+<pre><code><span class="tok-c"># Strimzi topic for tier-3 late events &mdash; retained for reconciliation</span>
+<span class="tok-k">apiVersion</span>: kafka.strimzi.io/v1beta2
+<span class="tok-k">kind</span>: KafkaTopic
+<span class="tok-k">metadata</span>:
+  <span class="tok-k">name</span>: <span class="tok-s">payments.late-events.v1</span>
+  <span class="tok-k">labels</span>:
+    <span class="tok-k">strimzi.io/cluster</span>: <span class="tok-s">bank-core</span>
+<span class="tok-k">spec</span>:
+  <span class="tok-k">partitions</span>: <span class="tok-n">12</span>
+  <span class="tok-k">replicas</span>: <span class="tok-n">3</span>
+  <span class="tok-k">config</span>:
+    <span class="tok-k">retention.ms</span>: <span class="tok-n">2592000000</span>   <span class="tok-c"># 30 days; align with reconciliation SLA</span>
+    <span class="tok-k">min.insync.replicas</span>: <span class="tok-n">2</span>
+    <span class="tok-k">cleanup.policy</span>: <span class="tok-s">delete</span></code></pre>
+          </div>
+
+          <div class="callout callout--danger">
+            <div class="callout__title">Late events must change a decision, not just a counter</div>
+            <p>If a tier-3 event would have breached a limit, the bank needs a defined action: alert, manual review or retrospective block. A silent drop is a control gap that only appears in an incident review.</p>
+          </div>
+
+          <h2 id="sql">The same rules in Flink SQL</h2>
+          <p>Teams building on Flink SQL get the same semantics declaratively. The watermark is part of the table definition, so every query over that table inherits it and cannot accidentally redefine time.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>payments.sql</span><span class="code-block__lang">sql</span></div>
+<pre><code><span class="tok-k">CREATE TABLE</span> payments (
+  card_id        <span class="tok-t">STRING</span>,
+  amount_sar     <span class="tok-t">DECIMAL</span>(<span class="tok-n">18</span>, <span class="tok-n">2</span>),
+  ingest_time    <span class="tok-t">TIMESTAMP_LTZ</span>(<span class="tok-n">3</span>),
+  <span class="tok-k">WATERMARK FOR</span> ingest_time <span class="tok-k">AS</span> ingest_time - <span class="tok-k">INTERVAL</span> <span class="tok-s">'20'</span> <span class="tok-k">SECOND</span>
+) <span class="tok-k">WITH</span> (
+  <span class="tok-s">'connector'</span> = <span class="tok-s">'kafka'</span>,
+  <span class="tok-s">'topic'</span> = <span class="tok-s">'payments.accepted.v1'</span>,
+  <span class="tok-s">'scan.watermark.idle-timeout'</span> = <span class="tok-s">'1 min'</span>,
+  <span class="tok-s">'scan.watermark.alignment.group'</span> = <span class="tok-s">'payments'</span>,
+  <span class="tok-s">'scan.watermark.alignment.max-drift'</span> = <span class="tok-s">'30 s'</span>,
+  <span class="tok-s">'format'</span> = <span class="tok-s">'avro-confluent'</span>
+);
+
+<span class="tok-c">-- 10-minute tumbling velocity per card</span>
+<span class="tok-k">SELECT</span> card_id, window_start, window_end,
+       <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> txn_count, <span class="tok-k">SUM</span>(amount_sar) <span class="tok-k">AS</span> total_sar
+<span class="tok-k">FROM TABLE</span>(<span class="tok-k">TUMBLE</span>(<span class="tok-k">TABLE</span> payments, <span class="tok-k">DESCRIPTOR</span>(ingest_time), <span class="tok-k">INTERVAL</span> <span class="tok-s">'10'</span> <span class="tok-k">MINUTES</span>))
+<span class="tok-k">GROUP BY</span> card_id, window_start, window_end;</code></pre>
+          </div>
+
+          <p>SQL window aggregations drop late rows by default. If you need tier-2 and tier-3 behaviour, either set <code>table.exec.emit.allow-lateness</code> with early/late fire options or keep the control in the DataStream API where side outputs are first-class. Pick one per control and document why.</p>
+
+          <h2 id="build">Rolling it out</h2>
+
+          <ol class="step-list">
+            <li>
+              <h3>Inventory every windowed control</h3>
+              <p>List each window in each job, its clock, and the regulatory or business control it implements. Anything using processing time gets a ticket or a written exception.</p>
+            </li>
+            <li>
+              <h3>Stamp one trusted timestamp at the edge</h3>
+              <p>Add a gateway ingest timestamp to the event envelope and propagate it unchanged through topics. Record the channel timestamp separately and validate skew against it.</p>
+            </li>
+            <li>
+              <h3>Measure out-of-orderness per source</h3>
+              <p>Run a shadow job that emits <code>ingest_time &minus; event_time</code> histograms for a full week, including month-end and salary-day peaks. Size watermark bounds from p99 plus margin.</p>
+            </li>
+            <li>
+              <h3>Configure idleness and alignment</h3>
+              <p>Set idleness from the longest legitimate quiet period per corridor and a 30-second alignment drift. Load test a catch-up after a 30-minute consumer stop.</p>
+            </li>
+            <li>
+              <h3>Wire the three late-data tiers</h3>
+              <p>Set allowed lateness, make downstream sinks upsert-capable, and create the late-events topic with retention matched to the reconciliation SLA.</p>
+            </li>
+            <li>
+              <h3>Replay-test determinism</h3>
+              <p>Replay a day of recorded traffic twice, with different parallelism, and diff the window outputs. Differences mean a hidden processing-time dependency.</p>
+            </li>
+          </ol>
+
+          <h2 id="observability">Observability and replay</h2>
+          <p>Time bugs are invisible without watermark telemetry. Expose three signals per job: watermark lag (wall clock minus current watermark), late-record rate and idle-source count. Alert on lag growing, not on a fixed value, because the correct lag equals your slack.</p>
+
+          <div class="code-block">
+            <div class="code-block__header"><span>watermark-checks.sh</span><span class="code-block__lang">shell</span></div>
+<pre><code><span class="tok-c"># Current watermark per subtask of the window vertex (Flink REST)</span>
+curl -s <span class="tok-s">"$FLINK_REST/jobs/$JOB_ID/vertices/$VERTEX_ID/metrics?get=0.currentInputWatermark,1.currentInputWatermark"</span> | jq .
+
+<span class="tok-c"># Late records dropped by the window operator</span>
+curl -s <span class="tok-s">"$FLINK_REST/jobs/$JOB_ID/vertices/$VERTEX_ID/metrics?get=0.numLateRecordsDropped"</span> | jq .
+
+<span class="tok-c"># Prometheus alert expression (watermark lag, seconds)</span>
+<span class="tok-c"># time() - flink_taskmanager_job_task_operator_currentOutputWatermark / 1000 &gt; 120</span></code></pre>
+          </div>
+
+          <p>Replays are where event time pays for itself. Reprocessing last Tuesday produces last Tuesday&rsquo;s answers, because the clock is in the data. A processing-time pipeline replayed at ten times speed gives a different answer every run.</p>
+
+          <h2 id="pitfalls">Common pitfalls</h2>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Pitfall: one watermark bound for every corridor</div>
+            <p>Card authorisations and cross-border transfers have very different arrival profiles. A single global bound is either too tight for one or too slow for the other. Use separate sources or separate jobs.</p>
+          </div>
+
+          <ul>
+            <li><strong>Watermarks assigned after a shuffle.</strong> Assign them at the source so per-partition ordering is exploited; assigning later widens the observed disorder.</li>
+            <li><strong>Treating <code>allowedLateness</code> as free.</strong> Window state is retained until it expires, so state size scales with lateness times key cardinality.</li>
+            <li><strong>Appending corrected results.</strong> Downstream tables that append tier-2 updates double-count. Key the sink on window identity.</li>
+            <li><strong>Mixed-clock joins.</strong> Joining an event-time stream with a processing-time lookup produces results that change on replay.</li>
+          </ul>
+
+          <h2 id="when-not">When processing time is fine</h2>
+          <p>Event time is not mandatory everywhere. Rate shedding, circuit-breaker timers, session keep-alives and operational heartbeats should track the wall clock, since they describe the system rather than the business. The rule is simple: if the output goes into a ledger, a report, a limit decision or an audit trail, use event time. If it protects the pipeline itself, use processing time and say so in the job&rsquo;s README.</p>
+
+          <div class="callout callout--note">
+            <div class="callout__title">Document the choice</div>
+            <p>Add a one-line time semantics statement to each job&rsquo;s design record: which clock, what slack, what allowed lateness, where tier-3 events go. It turns an engineering decision into something a reviewer can verify.</p>
+          </div>
+
+          <!-- lab-meta:start -->
+          <aside class="lab-author" aria-label="About the author">
+            <p class="lab-author__label">About the author</p>
+            <p class="lab-author__text">Waleed Albadawi is an enterprise technology and transformation executive in regulated banking who connects business strategy with engineering execution, turning fragmented technology delivery into governed, resilient, reusable institutional capability.</p>
+            <p class="lab-author__more"><a href="../../about.html">More about Waleed &rarr;</a></p>
+          </aside>
+
+          <aside class="lab-related" aria-label="Related reading">
+            <h2 class="lab-related__heading">Related reading</h2>
+            <ul class="lab-related__list">
+              <li><a class="lab-related__link" href="stateful-stream-processing.html"><span class="lab-related__kicker">Lab &middot; Data Streaming</span><span class="lab-related__name">Data Streaming: Stateful Stream Processing Patterns</span></a></li>
+              <li><a class="lab-related__link" href="flink-on-openshift-checkpointing.html"><span class="lab-related__kicker">Lab &middot; Data Streaming</span><span class="lab-related__name">Data Streaming: Flink on OpenShift &mdash; Checkpointing &amp; Exactly-Once</span></a></li>
+              <li><a class="lab-related__link" href="real-time-fraud-detection.html"><span class="lab-related__kicker">Lab &middot; Data Streaming</span><span class="lab-related__name">Data Streaming: Real-Time Fraud Detection Pipeline</span></a></li>
+              <li><a class="lab-related__link lab-related__link--insights" href="../../blog/event-time-watermarks-decision.html"><span class="lab-related__kicker">Insights &middot; the leadership decision</span><span class="lab-related__name">Which Clock Does Your Bank Trust? The Late-Data Decision Behind Every Real-Time Control</span></a></li>
+            </ul>
+          </aside>
+          <!-- lab-meta:end -->
+          <nav class="article-nav">
+            <a href="../data-streaming.html">
+              <div class="article-nav__label">&larr; Category index</div>
+              <div class="article-nav__title">Data Streaming</div>
+            </a>
+            <a href="stateful-stream-processing.html" class="article-nav__next">
+              <div class="article-nav__label">Related article</div>
+              <div class="article-nav__title">Stateful Stream Processing &rarr;</div>
+            </a>
+          </nav>
+
+        </article>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a href="../../index.html" class="site-logo">W<span>.</span> Albadawi</a>
+          <p>Enterprise technology and transformation executive. Riyadh, Saudi Arabia.</p>
+        </div>
+        <nav class="site-footer__col" aria-label="Explore">
+          <p class="site-footer__title">Explore</p>
+          <ul>
+            <li><a href="../../about.html">About</a></li>
+            <li><a href="../../experience.html">Experience</a></li>
+            <li><a href="../../projects.html">Transformations</a></li>
+            <li><a href="../../expertise.html">Expertise</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Writing">
+          <p class="site-footer__title">Writing</p>
+          <ul>
+            <li><a href="../../blog.html">Insights</a></li>
+            <li><a href="../../technical.html">Technical Lab</a></li>
+            <li><a href="../../feed.xml">RSS feed</a></li>
+          </ul>
+        </nav>
+        <nav class="site-footer__col" aria-label="Connect">
+          <p class="site-footer__title">Connect</p>
+          <ul>
+            <li><a href="../../contact.html">Contact</a></li>
+            <li><a href="https://www.linkedin.com/in/walidkhb" rel="me noopener" target="_blank">LinkedIn</a></li>
+            <li><a href="https://medium.com/@walidkhb" rel="me noopener" target="_blank">Medium</a></li>
+            <li><a href="https://github.com/walidkhb" rel="me noopener" target="_blank">GitHub</a></li>
+            <li><a href="../../assets/Waleed-Albadawi-CV.pdf">Download CV</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__base">
+        <span>&copy; 2026 Waleed Albadawi</span>
+        <span>Views are my own and do not represent my employer.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/main.js?v=20261128e"></script>
+  <script>
+    (function(){
+      var sections = document.querySelectorAll('.lab-article__body h2[id]');
+      var links = document.querySelectorAll('.lab-article__toc-list a');
+      if (!sections.length || !links.length) return;
+      function onScroll(){
+        var fromTop = window.scrollY + 120;
+        var current = sections[0].id;
+        sections.forEach(function(s){ if (s.offsetTop <= fromTop) current = s.id; });
+        links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href') === '#' + current); });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
